@@ -95,6 +95,7 @@ D5 😂 not in score (default) · D6 email/handle/logo inputs (blocking B2) · D
 
 ## Handoff log (newest first)
 
+- 2026-12-10 · Claude · Pre-submit check: 12/12 live items answerable (`tests/items_live.cjs`), repo history clean of secrets/emails. Submission blockers told to Adam: repo must be public (awaiting his OK), Supabase project must be connected from the account that owns it, and the build-during-the-event rule depends on his city/window.
 - 2026-12-10 · Claude · B4 + B5 built and deployed from GitHub (`dpl_79PgTuecLCEfSt62L3mGKZeV47YV`). Name is required: type it or 🎲 generate (Adam's request). 47/47 end-to-end on the live URL; test data removed. Next: B6 (realtime + big screen). Still open: TikTok links, Adam's city/window, `host` nickname/typos.
 - 2026-12-10 · Claude · Adam added an aura leaderboard and a brain-rot voice for commenting, and asked how to keep videos and questions balanced. Planned as PRD M18–M20 (interleaved grid, equal per-item spotlight bonus, dead-chat steering). B4/B5 scopes updated. Waiting on Adam's go.
 - 2026-12-10 · Claude · B3 pivot schema applied and verified (27/27 API checks, IP limit seen, test data removed). Adam approved the 6 videos + 6 questions and answered the questions himself (seeded as `host`). TikTok: Claude can't reliably find or watch specific TikToks; asked Adam for links; schema already supports `provider='tiktok'`. Next: B4 item page.
