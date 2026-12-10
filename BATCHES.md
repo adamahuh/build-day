@@ -1,6 +1,6 @@
 # Batches — Commenluencers
 
-Source: `PRD.md` v0.2 (moves M1–M9). Loop and proof rules: `.claude/skills/build/SKILL.md`.
+Source: `PRD.md` v0.4 (moves M1–M12). Loop and proof rules: `.claude/skills/build/SKILL.md`.
 Status words: **planned · in progress · done · blocked**. A batch is done only with all three proofs: **source** (commit), **deploy** (Vercel id, `READY`), **behaviour** (checked on the live URL).
 
 Supabase project: `build-day` (`pjuypnsqgpgalbzvhqdm`, ap-southeast-1) · Vercel project: `build-day` (manual deploys until GitHub is linked) · Repo: `adamahuh/build-day`
@@ -11,8 +11,8 @@ Supabase project: `build-day` (`pjuypnsqgpgalbzvhqdm`, ap-southeast-1) · Vercel
 |---|---|---|
 | B0 | Infra: repo, Supabase, Vercel, skills, PRD | **done** (placeholder live, `dpl_38d8EGNXt6PseDfQ8RNiVDyb2ZaB`) |
 | B1 | Schema + RLS + seeds | **done** (database only, no deploy needed) |
-| B2 | Public shell: logo easter egg + "say hi" email (no login needed) | planned |
-| B3 | Auth (handle + password via server function) + profile | planned |
+| B2 | Design system + public shell: look, copy, logo easter egg, "say hi" (no login needed) | planned |
+| B3 | Auth (handle + password via server function) + profile | **in progress**: server side done and tested, screens pending |
 | B4 | Post and browse creations | planned |
 | B5 | Comment and react (🔥 and 😂) | planned |
 | B6 | Scoring, leaderboard, Funniest, Spotlight Wall | planned |
@@ -34,18 +34,26 @@ Order is strict except B8, whose items can slip to KIV if time runs short. B2 co
 - advisors show no RLS or security errors.
 **Rollback:** drop the migration's objects (new project, no real data).
 
-## B2 — Public shell: logo easter egg + "say hi"
+## B2 — Design system + public shell
 
-**Result:** the live site has a real front page, and the bonus works.
+**Result:** the live site looks like the product and the bonus works. Replaces the grey placeholder.
 **Needs from you (D6):** the email address for the link, confirmation of the Instagram handle (`cognoscene`), and a Supabase logo file, or I use a text wordmark.
-**Build:** static `index.html` + modules; logo strip; click shows the one-line reveal, logs to `logo_clicks`, then opens `https://instagram.com/cognoscene` in a new tab; "say hi" link with subject and "What's your start-up?" body; `aria-label` names the real destination.
-**Done-check:** live HTML contains the right link targets (checked through Vercel's fetch tool); click flow tested in headless Chromium on the built files; a `logo_clicks` row appears. **Manual batch for you:** click the logo once on the live URL.
+**Build:**
+- `css/tokens.css` (colours, type, spacing from PRD 8a) and `css/app.css` (header, hero, cards, buttons, toggle, footer).
+- Static shell with hash router and the Wall layout, wired to Supabase for arenas and showing the deadpan empty states (no champions yet).
+- Title, meta description, share tags, favicon, generated avatars helper.
+- Logo strip: click shows the one-line reveal, logs to `logo_clicks`, then opens `https://instagram.com/cognoscene` in a new tab. "Say hi" link with subject and "What's your start-up?" body. `aria-label` names the real destination.
+**Done-check:**
+- Local headless Chromium at 390px and 1280px: no horizontal overflow, screenshots reviewed, focus rings visible, reduced motion respected.
+- Live HTML has the right title, description and link targets (via Vercel's fetch tool); a `logo_clicks` row appears after a click test.
+- **Manual batch for you:** open the live URL on your phone, tap the logo once, check the email link opens a draft.
 
 ## B3 — Auth + profile
 
 **Result:** sign up, sign in, pick a handle, see your profile.
 **D1 changed:** you can't open the Supabase dashboard (it's under a different account), so no email setting is touched. Sign-up is a Supabase Edge Function that creates the account already confirmed from a handle and password (no email). No "forgot password" for build day.
-**Build:** `signup` Edge Function (validates handle, rate-limits, creates a confirmed user); sign-up and sign-in forms; handle picker; `/@handle` view; nav; Supabase client uses the project URL and publishable key (public by design).
+**Server side (done):** `signup` Edge Function (validates handle, rate-limits per hashed IP, creates a confirmed user) + `signup_log` table.
+**Screens (pending):** sign-up and sign-in forms; handle picker; `/@handle` view; nav; Supabase client uses the project URL and publishable key (public by design).
 **Done-check (live URL):** sign up a test user with handle and password, reload, still signed in; a `profiles` row exists with that handle; a duplicate or invalid handle is refused with a clear message.
 
 ## B4 — Creations
@@ -86,6 +94,10 @@ Order is strict except B8, whose items can slip to KIV if time runs short. B2 co
 6. Remove the demo seed or keep it behind a flag.
 **Finish:** validation pass over every shipped feature on the live URL (`test`), then `ANA` for the verdict.
 
+## Delivery ritual (every batch)
+
+1. Build locally. 2. Test in headless Chromium against the real Supabase project (clean up `zz_test_*` data). 3. Commit and push. 4. Deploy to Vercel. 5. Verify the live page through Vercel's fetch tool. 6. Give you a short manual script when something needs your eyes or phone. 7. Record the evidence below.
+
 ## Evidence log
 
 Filled in as batches land. One row per batch.
@@ -94,3 +106,4 @@ Filled in as batches land. One row per batch.
 |---|---|---|---|---|
 | B0 | `92c3017` | `dpl_38d8EGNXt6PseDfQ8RNiVDyb2ZaB` | placeholder returns 200 | pass |
 | B1 | `ddbbaeb` | n/a (database only) | 33 role-based checks as visitor / user A / user B, run inside a rolled-back transaction: all matched expected results. Security advisors: 0 findings. Performance advisors: 9 "unused index" notes (INFO, expected on an empty database). Cleanup verified: 0 users, 0 test rows left. | pass |
+| B3 (server side) | `TBD` | n/a (Edge Function `signup` v1, `ACTIVE`) | Against the live project: valid sign-up 200; duplicate handle 409; bad handle 422; short password 422; reserved handle 422; bad JSON 400; CORS preflight 200; sign-in with the new password returns a session; wrong password rejected; profile row created with lowercase handle and display name; account confirmed. Test account and rate-limit rows deleted; database back to 0 users. Security advisor: 1 INFO (`signup_log` has RLS and no policies, intended). Screens not built yet. | pass (server side only) |

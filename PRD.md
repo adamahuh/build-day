@@ -1,10 +1,20 @@
 # PRD — Commenluencers
 
-Status: draft v0.3 · 2026-12-10 · owner: Adam (solo builder, build day only)
+Status: draft v0.4 · 2026-12-10 · owner: Adam (solo builder, build day only)
 
 ## 1. One-line
 
 A platform where the **commenter is the star**. People post creations, comment on each other's work, and compete to be crowned the top **commenluencer**, overall and per platform (YouTube, TikTok, Reddit…). On build day it doubles as a live game for every hackathon participant: comment on the hackathon itself, in niche topics, and crown the **funniest**.
+
+## 1a. Title and catch description
+
+| | |
+|---|---|
+| **Title** | **Commenluencers** |
+| **Tagline** | The comment section is the main stage. |
+| **Catch description** (page `<meta>`, share cards, hero) | Post it. Comment on it. Get 🔥'd. Crown the top commenluencer on every platform, and find out who's actually funniest at Build Day. |
+| Tagline alternates | "Everyone's a creator. Only a few are commenluencers." · "Say it better. Get crowned." |
+| Voice | Short, loud, deadpan. No corporate. Empty wall: "Nobody's been crowned yet. Go say something." Taken handle: "That handle's taken. Be more original." |
 
 ## 2. Interpretation
 
@@ -86,6 +96,27 @@ Storage: bucket `creations` (public read, owner write, 5 MB cap).
 
 Plain static site (HTML + ES modules + `supabase-js` from a CDN), no build step. Reason: until Vercel is linked to GitHub, each deploy is uploaded through the agent, and a small no-build site keeps that cheap and fast. Revisit (Next.js) once Git deploys are on.
 
+## 8a. Design direction (proposal)
+
+Sketch: `design/spotlight-wall-sketch.html` (sample data, desktop and phone checked for layout overflow).
+
+- **Feel:** tabloid meets trading card. Huge condensed caps, hard 2px borders, offset shadows, "CHAMP" stickers. Loud on purpose.
+- **Colour (two accents, each with one meaning):** background `#0b0b0c`, panel `#141416`, text `#f4f1ea`, dim `#8b8b93`. **Acid `#d4ff2a` = score, 🔥, primary buttons.** **Hot pink `#ff3d8b` = funniest, 😂, "live".**
+- **Type:** display = an Impact-style system stack (no font download, fast on venue wifi); body = system UI; labels = monospace caps.
+- **Components:** champion card, leaderboard row, Funniest card, comment bubble, 🔥/😂 buttons, segmented toggle (this week / all-time), logo strip, Join button.
+- **Rules:** mobile-first (people join on phones), tap targets ≥ 44px, visible focus rings, reduced-motion respected, text contrast checked.
+- **Phone vs big screen:** phone `/live` = tabs (Feed | Board). From 900px wide, feed and board sit side by side. A `?tv=1` mode (large type, no inputs) is for a projector.
+- **Avatars:** generated from the handle (initial on a coloured block). No uploads in v1.
+
+## 8b. How we bring it to life
+
+**Files (no build step):** `index.html`, `css/tokens.css`, `css/app.css`, `js/main.js` (hash router: `#/`, `#/live`, `#/c/:id`, `#/@handle`, so Vercel needs no rewrites), `js/supabase.js` (client), `js/views/*.js`, `js/components/*.js`, `assets/`.
+**Data:** `supabase-js` straight from the browser; row-level security does the protecting; scoring runs in the database (views and RPCs); Realtime for `/live`.
+**Server code:** only the `signup` Edge Function (done) plus SQL functions. Everything else is database rules.
+**Per-batch ritual:** build → test locally in headless Chromium against the real Supabase project (two browser contexts for realtime) → commit and push → deploy to Vercel → check the live page through Vercel's fetch tool (this container can't open `vercel.app` directly) → you click through a short manual script → record evidence.
+**Test hygiene:** tests create `zz_test_*` accounts and delete them afterwards, and the database is checked clean.
+**Known cost:** until Vercel is linked to GitHub, each deploy is uploaded through the agent. Keeping files small and splitting JS by view keeps that cheap; linking GitHub in Vercel removes the cost.
+
 ## 9. Done means (build day)
 
 All of this works on the live Vercel URL, signed in as two different test users:
@@ -115,6 +146,8 @@ All of this works on the live Vercel URL, signed in as two different test users:
 | D5 | Does 😂 count toward the commenluencer score? | No. 🔥 = score, 😂 = Funniest award only |
 | D6 | Logo and email details | Instagram `https://instagram.com/cognoscene`. **I need the email address you want on the link.** I won't use one from your account unless you say so. Logos: a text wordmark, or a file you give me; I won't pull brand assets from the web. |
 | D7 | Easter-egg honesty | Show a one-line reveal ("psst, this one goes to @cognoscene") before opening, and label the link for screen readers. Your call. |
+| D8 | Title and tagline | **Commenluencers** / "The comment section is the main stage." (adopted; alternates in 1a) |
+| D9 | Display font | Impact-style system stack, no download. A web font is a later upgrade. |
 
 ## 12. Forecast log
 
@@ -249,4 +282,49 @@ Reconcile (from M8)
 | +2 | optional `startup_replies` form (name, start-up, contact) saved to Supabase, as an alternative to email | the raw email address in the page source, if you choose the form (spam harvesters read page source) | RLS: anon insert-only; you read replies in the Supabase dashboard |
 | +3 (speculative) | CSV export of replies; auto-thank-you | — | — |
 
-Collisions: none. Horizon exhausted. Next: confirm D1–D7, then batch.
+Collisions: none. Next move: M10 (design, added by Adam).
+
+### M10 — Design is mobile-first: participants join on phones at the event, and the same app also works on a projector
+Cumulative: M1–M10
+
+Reconcile (from M9)
+- ✓ logo strip, say-hi → B2
+- → `startup_replies` form → B8
+
+| Horizon | ADD | REMOVE | ENHANCE |
+|---|---|---|---|
+| +1 | `css/tokens.css`; responsive grid; 44px tap targets; comment composer pinned to the bottom on phones | hover-only interactions (tooltips); replaced by tap and visible labels | `/live` layout: tabs (Feed / Board) on phone, side by side from 900px |
+| +2 | `?tv=1` big-screen mode (large type, no inputs, auto-refresh) | — | safe-area insets, sticky header height |
+| +3 (speculative) | home-screen install (web manifest); QR poster page to join | — | — |
+
+Collisions: none. Next move: M11 — what does it look like?
+
+### M11 — Visual identity: tabloid meets trading card, dark base, acid green = score, hot pink = funniest, display caps type
+Cumulative: M1–M11
+
+Reconcile (from M10)
+- ✓ tokens → B2
+- → big-screen mode → B7
+
+| Horizon | ADD | REMOVE | ENHANCE |
+|---|---|---|---|
+| +1 | component styles (champion card, leaderboard row, Funniest card, comment bubble, reaction buttons); favicon | the grey placeholder page now live on Vercel (replaced in B2) | contrast and visible focus rings checked in the browser |
+| +2 | generated avatars (initial on a coloured block, from the handle) | avatar upload; `profiles.avatar_url` stays unused in v1 | `prefers-reduced-motion` handling on the live pulse and any reveal |
+| +3 (speculative) | animated "CROWNED" reveal; sticker set | — | — |
+
+Collisions: M11 makes avatar upload unnecessary, so `profiles.avatar_url` is parked. Next move: M12 — how does it sound?
+
+### M12 — Voice: short, loud, deadpan; title "Commenluencers", tagline "The comment section is the main stage."
+Cumulative: M1–M12
+
+Reconcile (from M11)
+- ✓ favicon, components → B2
+- → "CROWNED" reveal → KIV
+
+| Horizon | ADD | REMOVE | ENHANCE |
+|---|---|---|---|
+| +1 | `<title>`, meta description, share tags (OG), microcopy for empty, error and success states | placeholder copy ("placeholder · live from Vercel · Supabase next") | sign-up and form messages rewritten in the voice (keep them clear first) |
+| +2 | static share image (1200×630) | — | — |
+| +3 (speculative) | per-champion share text | — | — |
+
+Collisions: none. Horizon exhausted. Next: B2.

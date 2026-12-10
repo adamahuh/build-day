@@ -11,3 +11,7 @@ Parked ideas. Format: idea — decision that brings it back.
 - More sponsor logos, each with its own destination — decision: the first logo easter egg lands well.
 - CSV export and auto-reply for start-up replies — decision: more than a handful of replies arrive.
 - Host/moderator role and join-by-QR — decision: running this at a real event with strangers.
+- Home-screen install (web manifest) and a QR join poster — decision: running this at a real event.
+- Animated "CROWNED" reveal and sticker set — decision: the core wall is done and there's time to play.
+- Avatar upload (`profiles.avatar_url`) — decision: people ask for real photos.
+- Web font for the display type — decision: the Impact-style stack looks wrong on a device you care about.
