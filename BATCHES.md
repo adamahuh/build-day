@@ -1,6 +1,6 @@
 # Batches — Commenluencers
 
-Source: `PRD.md` v0.1. Loop and proof rules: `.claude/skills/build/SKILL.md`.
+Source: `PRD.md` v0.2 (moves M1–M9). Loop and proof rules: `.claude/skills/build/SKILL.md`.
 Status words: **planned · in progress · done · blocked**. A batch is done only with all three proofs: **source** (commit), **deploy** (Vercel id, `READY`), **behaviour** (checked on the live URL).
 
 Supabase project: `build-day` (`pjuypnsqgpgalbzvhqdm`, ap-southeast-1) · Vercel project: `build-day` (manual deploys until GitHub is linked) · Repo: `adamahuh/build-day`
@@ -10,63 +10,80 @@ Supabase project: `build-day` (`pjuypnsqgpgalbzvhqdm`, ap-southeast-1) · Vercel
 | Batch | Working result | Status |
 |---|---|---|
 | B0 | Infra: repo, Supabase, Vercel, skills, PRD | **done** (placeholder live, `dpl_38d8EGNXt6PseDfQ8RNiVDyb2ZaB`) |
-| B1 | Schema + RLS + seed platforms | planned |
-| B2 | Auth + app shell + profile | planned |
-| B3 | Post and browse creations | planned |
-| B4 | Comment and react | planned |
-| B5 | Scoring, leaderboard, Spotlight Wall | planned |
-| B6 | Guardrails, hall of fame, polish, ANA | planned |
+| B1 | Schema + RLS + seeds | planned |
+| B2 | Public shell: logo easter egg + "say hi" email (no login needed) | planned |
+| B3 | Auth + profile | planned |
+| B4 | Post and browse creations | planned |
+| B5 | Comment and react (🔥 and 😂) | planned |
+| B6 | Scoring, leaderboard, Funniest, Spotlight Wall | planned |
+| B7 | Live Build Day room (realtime, niche arenas) | planned |
+| B8 | Guardrails, hall of fame, polish, ANA | planned |
 
-Order is strict except B6, whose items can slip to KIV if time runs out. Each `+1` delta from the PRD forecast is rolled into the batch listed.
+Order is strict except B8, whose items can slip to KIV if time runs short. B2 comes before auth on purpose: it needs no login, it's the quickest visible win, and it proves a real deploy with real content. Each `+1` delta from the forecast is rolled into the batch named.
 
 ## B1 — Schema + RLS
 
 **Result:** the database exists and is locked down correctly.
-**Supabase:** one migration creating `profiles`, `platforms` (seeded), `creations`, `comments`, `reactions`; trigger creating a profile on signup; RLS on every table; Storage bucket `creations`. Run `get_advisors` (security + performance) afterwards.
-**Forecast deltas pulled in:** profile trigger (M1 +1), comments/creations (M2 +1), self-reaction block (M3 +1), `platforms` + fk (M4 +1), owner-only edit/delete (M2 +1).
+**Supabase:** one migration creating `profiles`, `arenas` (platforms and niches seeded), `events` (seed `build-day`), `creations`, `comments`, `reactions` (with `kind`), `logo_clicks`, `startup_replies`; trigger creating a profile on signup; RLS on every table; Storage bucket `creations`. Run `get_advisors` (security + performance) afterwards.
+**Forecast deltas pulled in:** profile trigger (M1), comments/creations (M2), self-reaction block (M3), arenas + fk (M4, M6), events (M6), `reactions.kind` (M7), `logo_clicks` (M8), `startup_replies` (M9).
 **Done-check (SQL, as each role):**
-- anon can `select` creations and comments, cannot insert.
-- authenticated can insert a comment as themselves, cannot insert as someone else.
-- authenticated cannot react to their own comment.
+- anon can `select` creations and comments, cannot insert them.
+- anon can insert into `logo_clicks` and `startup_replies` but cannot read them.
+- authenticated can insert a comment as themselves, not as someone else.
+- authenticated cannot react to their own comment, with either kind.
 - advisors show no RLS or security errors.
 **Rollback:** drop the migration's objects (new project, no real data).
 
-## B2 — Auth + app shell + profile
+## B2 — Public shell: logo easter egg + "say hi"
 
-**Result:** sign up, sign in, pick a handle, see your profile, on the live URL.
-**Needs from you:** D1 — turn off "Confirm email" in Supabase → Authentication → Providers → Email.
-**Build:** static `index.html` + modules; Supabase client with the project URL and publishable key (public by design, not a secret); sign-up and sign-in forms; handle picker; `/@handle` view; top nav.
-**Done-check (live URL):** sign up a test user, set a handle, reload, still signed in, profile shows; a `profiles` row exists with that handle.
+**Result:** the live site has a real front page, and the bonus works.
+**Needs from you (D6):** the email address for the link, confirmation of the Instagram handle (`cognoscene`), and a Supabase logo file, or I use a text wordmark.
+**Build:** static `index.html` + modules; logo strip; click shows the one-line reveal, logs to `logo_clicks`, then opens `https://instagram.com/cognoscene` in a new tab; "say hi" link with subject and "What's your start-up?" body; `aria-label` names the real destination.
+**Done-check:** live HTML contains the right link targets (checked through Vercel's fetch tool); click flow tested in headless Chromium on the built files; a `logo_clicks` row appears. **Manual batch for you:** click the logo once on the live URL.
 
-## B3 — Creations
+## B3 — Auth + profile
+
+**Result:** sign up, sign in, pick a handle, see your profile.
+**Needs from you (D1):** in Supabase → Authentication → Providers → Email, turn off "Confirm email".
+**Build:** sign-up and sign-in forms; handle picker; `/@handle` view; nav; Supabase client uses the project URL and publishable key (public by design).
+**Done-check (live URL):** sign up a test user, set a handle, reload, still signed in; a `profiles` row exists with that handle.
+
+## B4 — Creations
 
 **Result:** post a creation and see it in a feed.
-**Build:** post form (title, platform picker, source link, optional image upload to Storage); feed; creation page shell.
-**Done-check (live URL):** post with an image, reload, it's in the feed with the image and platform tag; a different user cannot edit it; signed-out visitor can see it.
+**Build:** post form (title, arena picker, source link, optional image to Storage, `event_id` = `build-day`); feed; creation page shell.
+**Done-check (live URL):** post with an image, reload, it's in the feed with image and arena tag; a different user cannot edit it; a signed-out visitor can see it.
 
-## B4 — Comments and reactions
+## B5 — Comments and reactions
 
-**Result:** comment under a creation, reply once, react 🔥.
-**Build:** thread on the creation page; reply one level deep; 🔥 toggle; counts update without reload.
-**Done-check (live URL, two users):** B comments on A's creation; A reacts; B's own react attempt on their comment is rejected and shows a clear message; comment length 501 is refused.
+**Result:** comment under a creation, reply once, react 🔥 or 😂.
+**Build:** thread on the creation page; reply one level deep; two reaction buttons; counts update without reload.
+**Done-check (live URL, two users):** B comments on A's creation; A reacts 🔥; B's own reaction on their comment is rejected with a clear message; a 501-character comment is refused.
 
-## B5 — Scoring, leaderboard, Spotlight Wall
+## B6 — Scoring, leaderboard, Funniest, Spotlight Wall
 
 **Result:** the product's main screen works.
-**Supabase:** view `comment_points`; RPCs `leaderboard(window, platform)` and `spotlight(window)`; indexes (M3 +2, M4 +2, M5 +1).
-**Build:** home = Spotlight Wall (champion card per platform + overall top 10); window toggle (this week / all-time); profile gains score and rank.
-**Seed:** a clearly labelled demo seed (several fake users, creations across platforms, reactions) so the wall isn't empty. Marked `demo` in handle, trivially removable.
-**Done-check:** computed ranks match a hand-calculated expectation on the seed data (creator reaction = 3, self-reactions excluded, own-creation comments excluded); wall on the live URL shows the same champions as the SQL.
+**Supabase:** view `comment_points` (🔥 only); RPCs `leaderboard(window, arena)`, `spotlight(window)`, `funniest(window, arena)`; indexes.
+**Build:** home = Spotlight Wall (champion card per arena, overall top 10, Funniest of the day); window toggle (this week / all-time); profile gains score and rank.
+**Seed:** a clearly labelled demo seed (several fake users, creations across arenas, reactions of both kinds) so the wall isn't empty. Handles prefixed `demo_`, trivially removable.
+**Done-check:** ranks match a hand-calculated expectation on the seed (creator 🔥 = 3, self-reactions excluded, own-creation comments excluded, 😂 never changes rank); the wall on the live URL shows the same champions as the SQL.
 
-## B6 — Guardrails, hall of fame, polish
+## B7 — Live Build Day room
+
+**Result:** a communal screen the whole hackathon can use at once.
+**Build:** `/live` page: feed and live leaderboard side by side, niche arena filter, Funniest of the day; Realtime subscriptions on `comments` and `reactions`; join link.
+**Done-check (two browsers):** a comment and a reaction made in one window appear in the other within a few seconds without reload; the leaderboard reorders; arena filter works.
+
+## B8 — Guardrails, hall of fame, polish
 
 **Result:** safe to show people.
-**Build (in priority order, cut from the bottom):**
-1. Per-user comment rate limit (trigger) — M3 +3.
+**Build (priority order, cut from the bottom):**
+1. Per-user comment rate limit (trigger).
 2. Empty, error and loading states on every screen.
-3. `champions` snapshot table + function + Hall of fame page — M5 +1/+2.
-4. Platform pages.
-5. Remove the demo seed or keep it behind a flag.
+3. `champions` snapshot table + function + Hall of fame page.
+4. Arena pages.
+5. `startup_replies` form (alternative to email).
+6. Remove the demo seed or keep it behind a flag.
 **Finish:** validation pass over every shipped feature on the live URL (`test`), then `ANA` for the verdict.
 
 ## Evidence log

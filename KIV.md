@@ -7,3 +7,7 @@ Parked ideas. Format: idea — decision that brings it back.
 - Follows, notifications, moderation tooling — decision: real users beyond build day.
 - Share card (image) per champion — decision: Spotlight Wall works and someone wants to share it.
 - Streaks and time-decay on reactions — decision: the weekly board shows stale leaders.
+- Timed end-of-event reveal ("and the funniest is…") — decision: the live room works and there's a closing moment to use it in.
+- More sponsor logos, each with its own destination — decision: the first logo easter egg lands well.
+- CSV export and auto-reply for start-up replies — decision: more than a handful of replies arrive.
+- Host/moderator role and join-by-QR — decision: running this at a real event with strangers.

@@ -1,10 +1,10 @@
 # PRD — Commenluencers
 
-Status: draft v0.1 · 2026-12-10 · owner: Adam (solo builder, build day only)
+Status: draft v0.2 · 2026-12-10 · owner: Adam (solo builder, build day only)
 
 ## 1. One-line
 
-A platform where the **commenter is the star**. People post creations, comment on each other's work, and compete to be crowned the top **commenluencer**, overall and per platform (YouTube, TikTok, Reddit…).
+A platform where the **commenter is the star**. People post creations, comment on each other's work, and compete to be crowned the top **commenluencer**, overall and per platform (YouTube, TikTok, Reddit…). On build day it doubles as a live game for every hackathon participant: comment on the hackathon itself, in niche topics, and crown the **funniest**.
 
 ## 2. Interpretation
 
@@ -15,6 +15,9 @@ The source idea has three bullets. This is how each is read.
 | Celebrates commenters as "commenluencers", highlighting the top commenters for platforms | Commenters get profiles, ranks and a stage. The ranking is the product. | assumption |
 | Comment on each other's creations and compete for the top | Creations are posted natively here. Comments sit under them. Reactions on your comments earn your score. | assumption |
 | Spotlight the top commenluencer from each other platform | A creation is tagged with the platform it lives on. Each platform tag gets its own champion: the top-scoring commenter on creations with that tag. **No scraping of other sites in v1.** | assumption, biggest call in this doc |
+| *(added)* Communal activity: everyone at the hackathon engages, finds the best comment in a niche, comments on the hackathon, finds the funniest | Build Day is a live event room. Niche topics (#supabase, #demo-fails…) are arenas alongside platforms. A separate 😂 reaction crowns the **funniest** comment. | assumption |
+| *(added)* Bonus: clicking a logo like Supabase leads to the founder's Instagram | Sponsor-logo easter egg: click, see a one-line "surprise" reveal, then `instagram.com/cognoscene` opens. | assumption (handle spelling to confirm, D6) |
+| *(added)* Maybe a direct email pre-message: "what's your start-up?" | A "say hi" `mailto:` link with subject and body pre-filled, so the sender answers the question. Optional in-app form as an alternative. | assumption (address needed, D6) |
 
 **The call that matters most:** "other platforms" could mean pulling real comment sections from YouTube, TikTok and others. That needs per-site APIs, terms-of-service review and rate limits, and it isn't a build-day job. v1 reads it as *platform = where the creation lives*, which delivers the same spotlight with data we own. External ingestion goes to `KIV.md`.
 
@@ -35,6 +38,8 @@ The source idea has three bullets. This is how each is read.
 - React 🔥 to someone else's comment.
 - Scoring, overall leaderboard, per-platform spotlight, weekly seasons.
 - Spotlight Wall home page, public profile page, hall of fame.
+- Live **Build Day room**: realtime feed and leaderboard, niche arenas, a Funniest award (😂).
+- Logo easter egg (Supabase first) that opens @cognoscene on Instagram; "say hi" email link.
 
 **Not in v1** (→ `KIV.md`)
 - Importing or scraping comments from other sites.
@@ -47,6 +52,7 @@ For each comment: `points = (distinct reactors, excluding the commenter) + 3 if 
 Excluded from score: comments on your own creations, and reactions from yourself.
 A commenluencer's score = sum of points on their comments within the window (default: this week; tab for all-time).
 Volume alone earns nothing, so spamming doesn't climb.
+Only 🔥 counts toward score. 😂 is a separate award: **Funniest** = the comment with the most distinct 😂 (per arena and overall). Reacting 😂 to your own comment is blocked too (D5).
 
 ## 6. Screens
 
@@ -56,19 +62,24 @@ Volume alone earns nothing, so spamming doesn't climb.
 4. **Post a creation** form.
 5. **Hall of fame**: past weekly champions.
 6. **Sign in / up**.
+7. **Live room** (`/live`): during the event, the feed and a live leaderboard side by side, plus Funniest of the day.
+8. **Logo strip** (footer and Wall header): sponsor logos; click = easter egg.
 
 ## 7. Data model (Supabase, all tables RLS-on)
 
 | Table | Key columns | Notes |
 |---|---|---|
 | `profiles` | `id` (= auth user), `handle` unique, `display_name`, `avatar_url`, `bio` | auto-created by trigger on signup |
-| `platforms` | `slug` pk, `name`, `sort` | seeded: youtube, tiktok, instagram, reddit, x, twitch, other |
-| `creations` | `id`, `author_id`, `platform_slug` fk, `title`, `source_url`, `media_path`, `created_at` | public read, owner write |
+| `arenas` | `slug` pk, `name`, `kind` (`platform` or `niche`), `sort` | replaces `platforms` (M6). Platforms seeded: youtube, tiktok, instagram, reddit, x, twitch, other. Niches seeded: supabase, vercel, demo-fails, ideas, hot-takes |
+| `creations` | `id`, `author_id`, `arena_slug` fk, `event_id` fk null, `title`, `source_url`, `media_path`, `created_at` | public read, owner write |
 | `comments` | `id`, `creation_id`, `author_id`, `parent_id` null, `body` (1–500), `created_at` | public read, authed insert as self |
-| `reactions` | pk (`comment_id`, `user_id`), `created_at` | policy: cannot react to own comment |
-| `champions` | pk (`season_start`, `platform_slug`), `user_id`, `score` | weekly snapshot; platform `all` = overall |
+| `reactions` | pk (`comment_id`, `user_id`, `kind`), `kind` (`fire` or `lol`), `created_at` | policy: cannot react to own comment (either kind) |
+| `champions` | pk (`season_start`, `arena_slug`), `user_id`, `score` | weekly snapshot; arena `all` = overall |
+| `events` | `slug` pk, `title`, `starts_at`, `ends_at` | seeded: `build-day` |
+| `logo_clicks` | `id`, `logo`, `created_at` | anon insert-only; counts which logos get tapped |
+| `startup_replies` | `id`, `name`, `startup`, `contact`, `created_at` | optional alternative to email (M9); anon insert-only, read via dashboard only |
 
-Views or RPCs: `comment_points`, `leaderboard(window, platform)`, `spotlight(window)`.
+Views or RPCs: `comment_points`, `leaderboard(window, arena)`, `spotlight(window)`, `funniest(window, arena)`. Realtime enabled on `comments` and `reactions`.
 Storage: bucket `creations` (public read, owner write, 5 MB cap).
 
 ## 8. Stack (draft, change in D2)
@@ -101,6 +112,9 @@ All of this works on the live Vercel URL, signed in as two different test users:
 | D2 | Stack | Plain static site, no build |
 | D3 | Score weights | 1 per other reactor, 3 for creator reaction, weekly window |
 | D4 | Public or private product | Public read, signup to participate |
+| D5 | Does 😂 count toward the commenluencer score? | No. 🔥 = score, 😂 = Funniest award only |
+| D6 | Logo and email details | Instagram `https://instagram.com/cognoscene`. **I need the email address you want on the link.** I won't use one from your account unless you say so. Logos: a text wordmark, or a file you give me; I won't pull brand assets from the web. |
+| D7 | Easter-egg honesty | Show a one-line reveal ("psst, this one goes to @cognoscene") before opening, and label the link for screen readers. Your call. |
 
 ## 12. Forecast log
 
@@ -175,4 +189,64 @@ Reconcile
 | +2 | Hall of fame page; weekly snapshot job (pg_cron if available, otherwise an on-demand function) | — | — |
 | +3 (speculative) | share card per champion; streaks | — | — |
 
-Collisions: none. Horizon exhausted. Next: confirm D1–D4, then batch.
+Collisions: none. Next move: M6 (added by Adam: the hackathon itself).
+
+### M6 — Build Day is a live event room: every participant posts and comments on the hackathon itself, in niche topics (arenas like #supabase or #demo-fails) alongside platforms
+Cumulative: M1–M6
+
+Reconcile (from M5)
+- ✓ `champions` snapshot, Spotlight Wall → B6
+- → hall of fame, snapshot job → B8
+
+| Horizon | ADD | REMOVE | ENHANCE |
+|---|---|---|---|
+| +1 | `events` (seed `build-day`); `creations.event_id`; Realtime on `comments` and `reactions` so the room updates live | — | `spotlight` and `leaderboard` take an event filter |
+| +2 | `arenas` (`kind`: platform or niche) with niche seeds; arena picker; `/live` room (feed + live leaderboard side by side) | **`platforms` table** (renamed to `arenas`, rows migrated) | index on `creations(arena_slug, event_id)` |
+| +3 (speculative) | host/moderator role; join-by-QR on the day | — | per-event comment rate limit |
+
+Collisions: M6 renames M4's `platforms` to `arenas`. M4's meaning (a tag with its own champion) stands, only the table name changes. Next move: M7 — the "funniest" part.
+
+### M7 — Funniest is a second award: a separate 😂 reaction crowns the funniest comment per arena and overall
+Cumulative: M1–M7
+
+Reconcile (from M6)
+- ✓ `events`, Realtime → B7
+- ✓ `arenas` replaces `platforms` → B1 (built that way from the start, no migration needed)
+
+| Horizon | ADD | REMOVE | ENHANCE |
+|---|---|---|---|
+| +1 | `reactions.kind` (`fire`, `lol`); `funniest(window, arena)` RPC; 😂 button | single-kind reaction primary key (becomes comment + user + kind) | `comment_points` counts only `fire`; self-react block covers both kinds |
+| +2 | "Funniest of the day" card on the Wall and in `/live` | — | index on `reactions(kind, created_at)` |
+| +3 (speculative) | timed reveal at the end of the event ("and the funniest is…"); funniest *person* award | — | — |
+
+Collisions: M7 narrows M3. Rank is now 🔥 only, so 😂 never inflates the commenluencer score (D5). Next move: M8 — the logo bonus.
+
+### M8 — Logos on the page are an easter egg: clicking a sponsor logo (Supabase first) opens @cognoscene on Instagram, after a one-line reveal
+Cumulative: M1–M8
+
+Reconcile (from M7)
+- ✓ `reactions.kind`, `funniest` → B5, B6
+- → timed reveal (speculative) → KIV
+
+| Horizon | ADD | REMOVE | ENHANCE |
+|---|---|---|---|
+| +1 | logo strip component driven by a small config (name, image, destination); click handler shows the reveal, then opens `instagram.com/cognoscene` in a new tab | — | footer and Wall-header placement |
+| +2 | `logo_clicks` table (anon insert-only) to count taps per logo | — | link `aria-label` names the real destination; keyboard-focusable |
+| +3 (speculative) | more logos (Vercel…), each with its own destination; random logo per load | — | — |
+
+Collisions: a link that looks like Supabase but goes to your Instagram is a trust trade-off. The reveal and the aria-label keep it playful rather than deceptive (D7). Logos use a text wordmark or a file you supply, not scraped brand assets (D6). Next move: M9 — the email.
+
+### M9 — Visitors can email the founder from a pre-filled "what's your start-up?" message
+Cumulative: M1–M9
+
+Reconcile (from M8)
+- ✓ `logo_clicks`, aria-label → B2
+- → more logos → KIV
+
+| Horizon | ADD | REMOVE | ENHANCE |
+|---|---|---|---|
+| +1 | "Say hi" `mailto:` link: subject "Hello from Build Day", body "What's your start-up?" for the sender to answer; sits next to the logo reveal | — | — |
+| +2 | optional `startup_replies` form (name, start-up, contact) saved to Supabase, as an alternative to email | the raw email address in the page source, if you choose the form (spam harvesters read page source) | RLS: anon insert-only; you read replies in the Supabase dashboard |
+| +3 (speculative) | CSV export of replies; auto-thank-you | — | — |
+
+Collisions: none. Horizon exhausted. Next: confirm D1–D7, then batch.
