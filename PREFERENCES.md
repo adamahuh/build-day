@@ -64,3 +64,4 @@ For anything visual, check the actual rendered page. A mockup only proves the pl
 - **No scraped brand assets.** Use files he supplies or a plain text wordmark.
 - **Test data hygiene.** `zz_test_*` accounts, deleted after tests, database checked clean.
 - **Allowlist changes need a concrete need.** Name the host and why before requesting it.
+- **Show visual work live.** Put first iterations on the Vercel URL (with sample data labelled) rather than only local sketches, and send screenshots.

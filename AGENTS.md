@@ -2,7 +2,7 @@
 
 Read this first if you are an AI agent (ChatGPT, Codex, Claude, anything else) picking this project up. It is the shared source of truth for state, facts and gotchas. Then read `PREFERENCES.md` (how Adam works) and `PRD.md` / `BATCHES.md` (what and in what order).
 
-Last updated: 2026-12-10 · by: Claude · after: B3 server side + design plan
+Last updated: 2026-12-10 · by: Claude · after: B2 first iteration deployed
 
 ## What this is
 
@@ -15,11 +15,14 @@ Last updated: 2026-12-10 · by: Claude · after: B3 server side + design plan
 | B0 infra (repo, Supabase, Vercel) | done |
 | B1 database, RLS, storage, seeds | done, 33 role checks passed |
 | B3 auth: `signup` Edge Function | server side done and tested; sign-up/sign-in screens not built |
-| B2 design system + public shell (look, logo easter egg, "say hi") | **next**, blocked on 3 inputs from Adam (below) |
+| B2 design system + public shell (look, logo easter egg, "say hi") | **deployed** to production (`dpl_CDvasKu7CKfKoqJnhaJXsf4WETNf`), 25/25 local checks; waiting on Adam's phone check |
 | B4 creations · B5 comments/reactions · B6 scoring + Wall · B7 live room · B8 polish | planned |
 
-**Waiting on Adam (D6):** (1) email address for the "say hi" link, (2) confirm Instagram handle is exactly `cognoscene`, (3) a Supabase logo file (otherwise use a plain text wordmark). Do not use any email you happen to know about; ask.
-**Waiting on Adam:** reaction to the design direction (`design/spotlight-wall-sketch.html`).
+**Waiting on Adam:**
+- Email address for "say hi" (set `SAY_HI_EMAIL` in `js/config.js`; until then the link opens Instagram). Do not use any email you happen to know about; ask.
+- Decision: make production public? It is behind Vercel Authentication (`ssoProtection: all_except_custom_domains`), so only logged-in Vercel members can open it. Event attendees need it public.
+- Phone check of the live page (manual batch in `BATCHES.md`).
+**Decided:** Supabase logo = plain text wordmark. Instagram handle `cognoscene`. Design direction approved (2026-12-10).
 
 ## Where things live
 
@@ -29,10 +32,12 @@ Last updated: 2026-12-10 · by: Claude · after: B3 server side + design plan
 | Supabase | project `build-day`, ref `pjuypnsqgpgalbzvhqdm`, region ap-southeast-1, URL `https://pjuypnsqgpgalbzvhqdm.supabase.co` |
 | Public (publishable) client key | `sb_publishable_JPwzVCuAkoxU6W7GNSQ2nw_rTQBhbHG` (designed to be in browser code; safe to commit) |
 | Vercel | team `adamahuh` (`team_rT1Xt7V6NJhDP0iR2AYCnF2N`), project `build-day` (`prj_mjvU5P1uMwBdAUReAIC8xTK7PzL9`) |
-| Live URL | `https://build-day-adamahuh.vercel.app` (currently the grey placeholder, to be replaced in B2) |
+| Live URL | `https://build-day-adamahuh.vercel.app` (also `build-day-eight.vercel.app`); B2 first iteration with labelled sample data |
 | DB migrations | `supabase/migrations/` (001 schema + RLS + seeds, 002 signup log) |
 | Edge Function | `supabase/functions/signup/index.ts` (deployed as `signup`, `verify_jwt` off) |
-| Design sketch | `design/spotlight-wall-sketch.html` (proposal, sample data) |
+| Site code | `index.html`, `css/`, `js/` (hash router; `js/config.js` holds public settings) |
+| Tests | `tests/b2.cjs` (headless Chromium; `node tests/b2.cjs http://localhost:8123 <outdir>` with `python3 -m http.server 8123` running in the repo) |
+| Design | `design/spotlight-wall-sketch.html` (original proposal), `design/b2-*.png` (screenshots of the deployed build) |
 
 ## Stack and architecture
 
@@ -55,6 +60,9 @@ No email. Sign-up calls the `signup` Edge Function with `{handle, password, disp
 - A Claude cloud session's container only reaches hosts on its allowlist. Added so far: the GitHub plugin host and this Supabase project host. `vercel.app` is not reachable from it; verify live pages with Vercel's fetch tool.
 - New GitHub repos created after a session starts are not visible to that session's repo tools. The GitHub REST API from the container can create repos when the request sets `Content-Type: application/json`.
 - Edge Functions: `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` are injected automatically. Never print, log or commit the service role key.
+- **Production is behind Vercel Authentication** (project default). Logged-in Vercel members see it; everyone else gets a Vercel login page. Making it public is Adam's call.
+- **Verify a manual deploy byte-for-byte:** `list_deployment_files` returns each file's SHA-1 as `uid`; compare with `sha1sum` of the local files.
+- The site uses plain `fetch` to Supabase REST for B2 (no `supabase-js` yet). Auth and Realtime batches will add the client library.
 - Test data convention: accounts named `zz_test_*`, deleted after each test, database checked back to clean.
 
 ## Rules for any agent working here
@@ -72,4 +80,5 @@ D5 😂 not in score (default) · D6 email/handle/logo inputs (blocking B2) · D
 
 ## Handoff log (newest first)
 
+- 2026-12-10 · Claude · B2 first iteration built (design system, Spotlight Wall with labelled sample data, live/join placeholders, Supabase-wordmark easter egg, say-hi fallback), 25/25 local checks, deployed and byte-verified. Open: production visibility decision, email address, Adam's phone check. Next: B3 screens (sign-up/sign-in).
 - 2026-12-10 · Claude · B1 database done and verified; `signup` Edge Function deployed and tested; design direction, title/tagline and delivery plan written (PRD v0.4); `AGENTS.md` and standing update rule added. Next: B2, once Adam supplies the three inputs.
