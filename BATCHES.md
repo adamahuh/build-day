@@ -93,4 +93,4 @@ Filled in as batches land. One row per batch.
 | Batch | Commit | Deploy id | Live check | Result |
 |---|---|---|---|---|
 | B0 | `92c3017` | `dpl_38d8EGNXt6PseDfQ8RNiVDyb2ZaB` | placeholder returns 200 | pass |
-| B1 | `see git log` | n/a (database only) | 33 role-based checks as visitor / user A / user B, run inside a rolled-back transaction: all matched expected results. Security advisors: 0 findings. Performance advisors: 9 "unused index" notes (INFO, expected on an empty database). Cleanup verified: 0 users, 0 test rows left. | pass |
+| B1 | `ddbbaeb` | n/a (database only) | 33 role-based checks as visitor / user A / user B, run inside a rolled-back transaction: all matched expected results. Security advisors: 0 findings. Performance advisors: 9 "unused index" notes (INFO, expected on an empty database). Cleanup verified: 0 users, 0 test rows left. | pass |
