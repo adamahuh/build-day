@@ -2,7 +2,7 @@
 
 Read this first if you are an AI agent (ChatGPT, Codex, Claude, anything else) picking this project up. It is the shared source of truth for state, facts and gotchas. Then read `PREFERENCES.md` (how Adam works) and `PRD.md` / `BATCHES.md` (what and in what order).
 
-Last updated: 2026-12-10 · by: Claude · after: B3 pivot schema done
+Last updated: 2026-12-10 · by: Claude · after: B4 + B5 live (item pages, aura leaderboard, brain-rot voice)
 
 ## What this is
 
@@ -17,7 +17,8 @@ Last updated: 2026-12-10 · by: Claude · after: B3 pivot schema done
 | B3 (pivot) schema: items, anonymous comments/reactions/reports via RPC, moderation, rate limits | done, 27/27 API checks |
 | Old `signup` function, creations/arenas/Storage | retired by the pivot (still in this project, unused; B2's wall still reads `arenas` until B5 replaces it) |
 | B2 design system + public shell (look, logo easter egg, "say hi") | **deployed** to production (`dpl_CDvasKu7CKfKoqJnhaJXsf4WETNf`), 25/25 local checks; waiting on Adam's phone check |
-| B4 item page · B5 real Spotlight Wall · B6 realtime + big screen | planned (see BATCHES re-plan) |
+| B4 item page + B5 Spotlight Wall, Aura Leaderboard, Most Cooked | **done, live**, 47/47 end-to-end on the live URL |
+| B6 realtime + big screen | next |
 
 **Waiting on Adam:**
 - Email address for "say hi" (set `SAY_HI_EMAIL` in `js/config.js`; until then the link opens Instagram). Do not use any email you happen to know about; ask.
@@ -58,7 +59,9 @@ No accounts. The browser makes a random **visitor key** (keep it in `localStorag
 - Errors come back as HTTP 400 with a human `message` (already in the voice): show it as-is.
 - Moderation in SQL (`_moderate`): swears masked to `***` (comment kept, `masked=true`, excluded from spotlights), slurs rejected, rude nicknames rejected. Reports: 2 → blurred, 5 → hidden. Limits: 1 comment / 10 s and 40 / hour per visitor, 400 / hour per network (hashed IP), 60 reactions / minute.
 - Videos: `provider` `youtube` or `tiktok`, `media_id`, `sensitivity` `mild` = show a "loud" label; every video starts behind a blurred tap-to-play cover.
-- Host answers: 6 comments with nickname `host` are Adam's own answers (verbatim).
+- Host answers: 6 comments with nickname `host` are Adam's own answers (verbatim). Visitors can't use `host`, `admin`, `mod`, `moderator`, `supabase`, `official`, `commenluencers` (trigger `_reserve_names`, API calls only).
+- Read RPCs (B5): `spotlights()` (per item: comments count + top eligible comment; `is_spotlight` when it has ≥ 1 🔥, else it's "fresh") · `leaderboard(p_limit)` (rank, nickname, aura = 🔥 from others + 5 per spotlight held; host excluded) · `my_aura(p_key)` · `most_cooked(p_limit)` (most 😂).
+- Front end: `js/views/wall.js`, `js/views/item.js` (`#/i/<id>`), `#/void` jumps to the quietest item; `js/copy.js` holds the brain-rot copy and maps server errors; `js/names.js` generates nicknames (word + 3–5 digits); visitor key/nickname in `localStorage` (`cl_key`, `cl_nick`).
 
 ## Old auth model (retired by the pivot)
 
@@ -67,7 +70,7 @@ No email. Sign-up calls the `signup` Edge Function with `{handle, password, disp
 ## Gotchas (learned the hard way)
 
 - **Adam cannot open the Supabase dashboard for this project.** It lives in a different Supabase account from the one he is logged into. Do not tell him to change dashboard settings. Do everything through SQL, migrations and Edge Functions, and read data out for him on request (e.g. `startup_replies`, `logo_clicks`).
-- **Vercel is not linked to GitHub**, so a push does not deploy. Deploys are uploaded directly (Vercel `create_deployment` with inline files, target production). Linking needs Adam to connect GitHub at Vercel's account login connections.
+- **Deploy from GitHub:** the Vercel GitHub app is installed on `adamahuh`. Deploy with `create_deployment` using `gitSource: {type: github, org: adamahuh, repo: build-day, ref: main, sha: <commit>}`, target production. No file upload. `.vercelignore` keeps docs, tests, migrations, design and `.claude` off the site. A plain push does not deploy by itself (the project was created before the GitHub link); trigger the deploy per batch.
 - A Claude cloud session's container only reaches hosts on its allowlist. Added so far: the GitHub plugin host and this Supabase project host. `vercel.app` is not reachable from it; verify live pages with Vercel's fetch tool.
 - New GitHub repos created after a session starts are not visible to that session's repo tools. The GitHub REST API from the container can create repos when the request sets `Content-Type: application/json`.
 - Edge Functions: `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` are injected automatically. Never print, log or commit the service role key.
@@ -92,6 +95,7 @@ D5 😂 not in score (default) · D6 email/handle/logo inputs (blocking B2) · D
 
 ## Handoff log (newest first)
 
+- 2026-12-10 · Claude · B4 + B5 built and deployed from GitHub (`dpl_79PgTuecLCEfSt62L3mGKZeV47YV`). Name is required: type it or 🎲 generate (Adam's request). 47/47 end-to-end on the live URL; test data removed. Next: B6 (realtime + big screen). Still open: TikTok links, Adam's city/window, `host` nickname/typos.
 - 2026-12-10 · Claude · Adam added an aura leaderboard and a brain-rot voice for commenting, and asked how to keep videos and questions balanced. Planned as PRD M18–M20 (interleaved grid, equal per-item spotlight bonus, dead-chat steering). B4/B5 scopes updated. Waiting on Adam's go.
 - 2026-12-10 · Claude · B3 pivot schema applied and verified (27/27 API checks, IP limit seen, test data removed). Adam approved the 6 videos + 6 questions and answered the questions himself (seeded as `host`). TikTok: Claude can't reliably find or watch specific TikToks; asked Adam for links; schema already supports `provider='tiktok'`. Next: B4 item page.
 - 2026-12-10 · Claude · Pivot agreed with Adam: no sign-up (nickname + browser id), content = curated weird short videos + questions for the hackers, each with its top 🔥 comment spotlighted, plus moderation (blurred tap-to-play videos, filtered and reportable comments). Plan in PRD M13–M17 and BATCHES re-plan; content proposal in `CONTENT.md` awaiting Adam's approval. Still waiting on Adam's city/window.
