@@ -54,3 +54,13 @@ For anything visual, check the actual rendered page. A mockup only proves the pl
 - Split the work into sections (features) and batches. Each batch should prove one working result.
 - Build the smallest complete change. Prove one real path end to end (write to Supabase, reload the page, see the data) before adding more.
 - `KIV` ideas go into `KIV.md`. They don't go into the current batch.
+
+## Standing rules (added 2026-12-10)
+
+- **Keep `AGENTS.md` and this file current, from now on.** `AGENTS.md` is for ChatGPT and any other agent that picks the project up later. Update both at every checkpoint (`change`, end of a batch) and whenever a decision, constraint or preference changes. Commit them with the work.
+- **Adam skims long replies.** Lead with what you need from him, then the result, then details. Short beats thorough.
+- **Backend is the agent's job.** Adam can't open the Supabase dashboard (different account). Do all backend work through SQL, migrations and Edge Functions, and read data out for him on request. Never ask him to change a dashboard setting.
+- **Ask for missing inputs; don't guess them.** Email address, handles, logo files. Never reuse an email or personal detail you happen to know without his say-so.
+- **No scraped brand assets.** Use files he supplies or a plain text wordmark.
+- **Test data hygiene.** `zz_test_*` accounts, deleted after tests, database checked clean.
+- **Allowlist changes need a concrete need.** Name the host and why before requesting it.
