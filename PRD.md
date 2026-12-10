@@ -1,6 +1,6 @@
 # PRD — Commenluencers
 
-Status: draft v0.2 · 2026-12-10 · owner: Adam (solo builder, build day only)
+Status: draft v0.3 · 2026-12-10 · owner: Adam (solo builder, build day only)
 
 ## 1. One-line
 
@@ -71,7 +71,7 @@ Only 🔥 counts toward score. 😂 is a separate award: **Funniest** = the comm
 |---|---|---|
 | `profiles` | `id` (= auth user), `handle` unique, `display_name`, `avatar_url`, `bio` | auto-created by trigger on signup |
 | `arenas` | `slug` pk, `name`, `kind` (`platform` or `niche`), `sort` | replaces `platforms` (M6). Platforms seeded: youtube, tiktok, instagram, reddit, x, twitch, other. Niches seeded: supabase, vercel, demo-fails, ideas, hot-takes |
-| `creations` | `id`, `author_id`, `arena_slug` fk, `event_id` fk null, `title`, `source_url`, `media_path`, `created_at` | public read, owner write |
+| `creations` | `id`, `author_id`, `arena_slug` fk, `event_slug` fk null, `title`, `source_url`, `media_path`, `created_at` | public read, owner write |
 | `comments` | `id`, `creation_id`, `author_id`, `parent_id` null, `body` (1–500), `created_at` | public read, authed insert as self |
 | `reactions` | pk (`comment_id`, `user_id`, `kind`), `kind` (`fire` or `lol`), `created_at` | policy: cannot react to own comment (either kind) |
 | `champions` | pk (`season_start`, `arena_slug`), `user_id`, `score` | weekly snapshot; arena `all` = overall |
@@ -100,7 +100,7 @@ All of this works on the live Vercel URL, signed in as two different test users:
 | Risk | Impact | Mitigation |
 |---|---|---|
 | Fake accounts farm reactions | Leaderboard is meaningless | only distinct reactors count; per-user comment rate limit (B6); manual hide |
-| Supabase built-in email is heavily rate-limited | Signups stall during the demo | email + password with "Confirm email" off (D1) |
+| Supabase built-in email is heavily rate-limited | Signups stall during the demo | no email at all: handle + password through an Edge Function (D1) |
 | Empty wall looks dead | Weak first impression | labelled demo seed data, easy to wipe |
 | Free plan: 2 active projects | No room to spare | note only |
 
@@ -108,7 +108,7 @@ All of this works on the live Vercel URL, signed in as two different test users:
 
 | # | Decision | Default |
 |---|---|---|
-| D1 | Auth method | Email + password. You turn off "Confirm email" in Supabase → Auth → Providers → Email (10 seconds; I can't change it from here). |
+| D1 | Auth method | **Decided:** handle + password, no email. The Supabase project is under a different account from Adam's dashboard login, so no dashboard settings are used. A `signup` Edge Function creates confirmed users. No password recovery for build day. |
 | D2 | Stack | Plain static site, no build |
 | D3 | Score weights | 1 per other reactor, 3 for creator reaction, weekly window |
 | D4 | Public or private product | Public read, signup to participate |
@@ -200,8 +200,8 @@ Reconcile (from M5)
 
 | Horizon | ADD | REMOVE | ENHANCE |
 |---|---|---|---|
-| +1 | `events` (seed `build-day`); `creations.event_id`; Realtime on `comments` and `reactions` so the room updates live | — | `spotlight` and `leaderboard` take an event filter |
-| +2 | `arenas` (`kind`: platform or niche) with niche seeds; arena picker; `/live` room (feed + live leaderboard side by side) | **`platforms` table** (renamed to `arenas`, rows migrated) | index on `creations(arena_slug, event_id)` |
+| +1 | `events` (seed `build-day`); `creations.event_slug`; Realtime on `comments` and `reactions` so the room updates live | — | `spotlight` and `leaderboard` take an event filter |
+| +2 | `arenas` (`kind`: platform or niche) with niche seeds; arena picker; `/live` room (feed + live leaderboard side by side) | **`platforms` table** (renamed to `arenas`, rows migrated) | index on `creations(arena_slug, event_slug)` |
 | +3 (speculative) | host/moderator role; join-by-QR on the day | — | per-event comment rate limit |
 
 Collisions: M6 renames M4's `platforms` to `arenas`. M4's meaning (a tag with its own champion) stands, only the table name changes. Next move: M7 — the "funniest" part.

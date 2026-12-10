@@ -10,9 +10,9 @@ Supabase project: `build-day` (`pjuypnsqgpgalbzvhqdm`, ap-southeast-1) · Vercel
 | Batch | Working result | Status |
 |---|---|---|
 | B0 | Infra: repo, Supabase, Vercel, skills, PRD | **done** (placeholder live, `dpl_38d8EGNXt6PseDfQ8RNiVDyb2ZaB`) |
-| B1 | Schema + RLS + seeds | planned |
+| B1 | Schema + RLS + seeds | **done** (database only, no deploy needed) |
 | B2 | Public shell: logo easter egg + "say hi" email (no login needed) | planned |
-| B3 | Auth + profile | planned |
+| B3 | Auth (handle + password via server function) + profile | planned |
 | B4 | Post and browse creations | planned |
 | B5 | Comment and react (🔥 and 😂) | planned |
 | B6 | Scoring, leaderboard, Funniest, Spotlight Wall | planned |
@@ -44,14 +44,14 @@ Order is strict except B8, whose items can slip to KIV if time runs short. B2 co
 ## B3 — Auth + profile
 
 **Result:** sign up, sign in, pick a handle, see your profile.
-**Needs from you (D1):** in Supabase → Authentication → Providers → Email, turn off "Confirm email".
-**Build:** sign-up and sign-in forms; handle picker; `/@handle` view; nav; Supabase client uses the project URL and publishable key (public by design).
-**Done-check (live URL):** sign up a test user, set a handle, reload, still signed in; a `profiles` row exists with that handle.
+**D1 changed:** you can't open the Supabase dashboard (it's under a different account), so no email setting is touched. Sign-up is a Supabase Edge Function that creates the account already confirmed from a handle and password (no email). No "forgot password" for build day.
+**Build:** `signup` Edge Function (validates handle, rate-limits, creates a confirmed user); sign-up and sign-in forms; handle picker; `/@handle` view; nav; Supabase client uses the project URL and publishable key (public by design).
+**Done-check (live URL):** sign up a test user with handle and password, reload, still signed in; a `profiles` row exists with that handle; a duplicate or invalid handle is refused with a clear message.
 
 ## B4 — Creations
 
 **Result:** post a creation and see it in a feed.
-**Build:** post form (title, arena picker, source link, optional image to Storage, `event_id` = `build-day`); feed; creation page shell.
+**Build:** post form (title, arena picker, source link, optional image to Storage, `event_slug` = `build-day`); feed; creation page shell.
 **Done-check (live URL):** post with an image, reload, it's in the feed with image and arena tag; a different user cannot edit it; a signed-out visitor can see it.
 
 ## B5 — Comments and reactions
@@ -93,3 +93,4 @@ Filled in as batches land. One row per batch.
 | Batch | Commit | Deploy id | Live check | Result |
 |---|---|---|---|---|
 | B0 | `92c3017` | `dpl_38d8EGNXt6PseDfQ8RNiVDyb2ZaB` | placeholder returns 200 | pass |
+| B1 | `see git log` | n/a (database only) | 33 role-based checks as visitor / user A / user B, run inside a rolled-back transaction: all matched expected results. Security advisors: 0 findings. Performance advisors: 9 "unused index" notes (INFO, expected on an empty database). Cleanup verified: 0 users, 0 test rows left. | pass |
