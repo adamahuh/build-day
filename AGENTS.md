@@ -30,7 +30,8 @@ Last updated: 2026-12-10 · by: Claude · after: B4 + B5 live (item pages, aura 
 
 | Thing | Where |
 |---|---|
-| Source | GitHub `adamahuh/build-day` (**public** since 2026-12-10, made public by Adam), branch `main` |
+| Source | GitHub `adamahuh/build-day` (**public**, full history; Vercel deploys from here), branch `main` |
+| Submitted repo | GitHub `adamahuh/commenluencers` — snapshot of `build-day` at `8ef6f04`, created 20:44 SGT because Builder Day refused a repo created before building started (19:16 SGT). Keep it in sync if the entry changes. |
 | Supabase | project `build-day`, ref `pjuypnsqgpgalbzvhqdm`, region ap-southeast-1, URL `https://pjuypnsqgpgalbzvhqdm.supabase.co` |
 | Public (publishable) client key | `sb_publishable_JPwzVCuAkoxU6W7GNSQ2nw_rTQBhbHG` (designed to be in browser code; safe to commit) |
 | Vercel | team `adamahuh` (`team_rT1Xt7V6NJhDP0iR2AYCnF2N`), project `build-day` (`prj_mjvU5P1uMwBdAUReAIC8xTK7PzL9`) |
@@ -95,6 +96,7 @@ D5 😂 not in score (default) · D6 email/handle/logo inputs (blocking B2) · D
 
 ## Handoff log (newest first)
 
+- 2026-12-10 · Claude · Adam is in **Singapore** (session 19:16–~20:46 SGT). Platform refused `build-day` (created 19:12, before start); created `adamahuh/commenluencers` (private via API, Adam made it public), pushed a snapshot, Adam submitted at ~20:45 SGT. Live activity at submission: 0 visitor comments. Next: Adam asked what to refine.
 - 2026-12-10 · Claude · Adam made the repo public (verified: GitHub API `visibility: public`, page opens signed out). Remaining submission items: connect the Supabase project from the account that owns it; Adam's city/window.
 - 2026-12-10 · Claude · Pre-submit check: 12/12 live items answerable (`tests/items_live.cjs`), repo history clean of secrets/emails. Submission blockers told to Adam: repo must be public (awaiting his OK), Supabase project must be connected from the account that owns it, and the build-during-the-event rule depends on his city/window.
 - 2026-12-10 · Claude · B4 + B5 built and deployed from GitHub (`dpl_79PgTuecLCEfSt62L3mGKZeV47YV`). Name is required: type it or 🎲 generate (Adam's request). 47/47 end-to-end on the live URL; test data removed. Next: B6 (realtime + big screen). Still open: TikTok links, Adam's city/window, `host` nickname/typos.
