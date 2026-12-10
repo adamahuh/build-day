@@ -92,6 +92,7 @@ D5 😂 not in score (default) · D6 email/handle/logo inputs (blocking B2) · D
 
 ## Handoff log (newest first)
 
+- 2026-12-10 · Claude · Adam added an aura leaderboard and a brain-rot voice for commenting, and asked how to keep videos and questions balanced. Planned as PRD M18–M20 (interleaved grid, equal per-item spotlight bonus, dead-chat steering). B4/B5 scopes updated. Waiting on Adam's go.
 - 2026-12-10 · Claude · B3 pivot schema applied and verified (27/27 API checks, IP limit seen, test data removed). Adam approved the 6 videos + 6 questions and answered the questions himself (seeded as `host`). TikTok: Claude can't reliably find or watch specific TikToks; asked Adam for links; schema already supports `provider='tiktok'`. Next: B4 item page.
 - 2026-12-10 · Claude · Pivot agreed with Adam: no sign-up (nickname + browser id), content = curated weird short videos + questions for the hackers, each with its top 🔥 comment spotlighted, plus moderation (blurred tap-to-play videos, filtered and reportable comments). Plan in PRD M13–M17 and BATCHES re-plan; content proposal in `CONTENT.md` awaiting Adam's approval. Still waiting on Adam's city/window.
 - 2026-12-10 · Claude · Turned off Vercel Authentication (production public, anonymous GET 200). Ran `tests/b2.cjs` against the live URL: 25/25, including a real write to `logo_clicks` (test row deleted). Read the Builder Day rules: see Gotchas; asked Adam for his city/window.

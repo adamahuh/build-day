@@ -101,8 +101,8 @@ Replaces the old B3–B8. B0–B2 stay as done.
 | Batch | Working result | Status |
 |---|---|---|
 | B3 | Schema for the pivot: `items` (video/question, approved, sensitivity), anonymous comments and reactions (visitor id + nickname), `reports`, moderation trigger, rate limits, RLS, seeds | **done** (database only; 27/27 API checks) |
-| B4 | Item page: blurred tap-to-play video or big question; nickname prompt; comment; 🔥 / 😂; report | planned |
-| B5 | Spotlight Wall for real: top comment per item, Funniest, "most 🔥 overall"; sample data removed | planned |
+| B4 | Item page: blurred tap-to-play video or big question; nickname prompt; comment; 🔥 / 😂; report; brain-rot copy (M19); "Next" alternates video/question (M20) | planned |
+| B5 | Spotlight Wall for real: interleaved video/question grid with each top comment (MAIN CHARACTER), **Aura Leaderboard** (🔥 from others + 5 per spotlight held), MOST COOKED 💀, dead-chat badges + "feed the void"; sample data removed | planned |
 | B6 | Realtime + big-screen mode; validation pass; ANA | planned |
 
 Retired: `signup` Edge Function and `signup_log` (no sign-up), creations/arenas/Storage (no user posts). They stay in the old project unused; the fresh build won't have them.

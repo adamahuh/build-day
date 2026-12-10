@@ -1,6 +1,6 @@
 # PRD — Commenluencers
 
-Status: draft v0.5 (pivot: no sign-up; videos + questions with spotlighted top comments) · 2026-12-10 · owner: Adam (solo builder, build day only)
+Status: draft v0.6 (pivot + aura leaderboard + brain-rot voice + video/question balance) · 2026-12-10 · owner: Adam (solo builder, build day only)
 
 ## 1. One-line
 
@@ -378,4 +378,37 @@ Cumulative: M1–M17
 | +2 | comment auto-blurs (tap to reveal) at 2 reports, hidden at 5 | — | host hide (done by the agent via SQL on request) |
 | +3 (speculative) | AI moderation | — | — |
 
-Collisions: none. Horizon exhausted. Next: Adam approves the content list, then B3 (new).
+Collisions: none. Next move: M18 (added by Adam).
+
+### M18 — A leaderboard of commenters: aura = 🔥 your comments earn from others, plus a bonus for every spotlight you hold
+Cumulative: M1–M18
+
+| Horizon | ADD | REMOVE | ENHANCE |
+|---|---|---|---|
+| +1 | `leaderboard()` RPC grouped by visitor (shows latest nickname): aura = distinct 🔥 from others + **5 per item where you hold the top comment**; `most_cooked()` = most 😂 comments | per-arena champion cards (arenas are gone) | masked, blurred and hidden comments earn no aura |
+| +2 | "your rank" chip for the current visitor | sample-data wall (replaced by real data) | tie-break: earlier comment wins |
+| +3 (speculative) | per-item mini leaderboards | — | — |
+
+Collisions: M18 brings back M1's "commenter is the star" in a simpler form (no profiles, no seasons).
+
+### M19 — The whole commenting experience speaks brain rot (kept playful, never crude)
+Cumulative: M1–M19
+
+| Horizon | ADD | REMOVE | ENHANCE |
+|---|---|---|---|
+| +1 | copy deck: **Aura Leaderboard**, "+aura", **MAIN CHARACTER** sticker on spotlights, **MOST COOKED 💀** (funniest), "dead chat 💀" empty states, "say something with rizz…" placeholder, "this ain't it" (report), "negative aura" (self-react), "chill, you're speedrunning" (rate limit) | tabloid-only wording on comment UI ("CHAMP", "pts") | server error messages rewritten in the voice; every button keeps a plain-English `aria-label` |
+| +2 | rotating brain-rot loading lines | — | — |
+| +3 (speculative) | sound bite on a new spotlight | — | — |
+
+Guardrails: no sexual or slur-adjacent slang (e.g. no "gyatt"); clarity beats slang when a message tells someone what to do.
+
+### M20 — Videos and questions stay balanced: equal space, equal rewards, and the app steers people to whichever side is quiet
+Cumulative: M1–M20
+
+| Horizon | ADD | REMOVE | ENHANCE |
+|---|---|---|---|
+| +1 | one interleaved grid (video, question, video, question…), same card size, each card showing its top comment; "Next" alternates kinds | separate video and question sections | spotlight bonus (+5 aura) is per item, so a top video comment is worth as much as a top answer |
+| +2 | "dead chat 💀" badge on the least-commented items and a "feed the void" button that jumps to the quietest item; per-kind comment counts in an agent query | — | comment box sits right under the video so people comment while it plays |
+| +3 (speculative) | big screen alternates video and question every 20 s | — | host pins an underdog item |
+
+Collisions: none. Horizon exhausted. Next: B4 with the M19 copy and M20 layout.
