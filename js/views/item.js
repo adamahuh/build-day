@@ -57,7 +57,7 @@ export async function itemView(app, id, signal) {
     </div></section>
     <div class="wrap">
       <div class="bar"><h2>The comments</h2><span class="tag" id="ccount"></span></div>
-      <div class="thread" id="thread" aria-live="polite"></div>
+      <div class="thread" id="thread"></div>
       <div class="cta pad"><a class="btn alt" href="#/i/${next.id}">next ${next.kind} →</a></div>
     </div>`;
 
@@ -85,7 +85,8 @@ export async function itemView(app, id, signal) {
     nick.focus();
   });
 
-  async function loadThread() {
+  let lastKey = "";
+  async function loadThread(force = false) {
     try {
       const [cards, reacted, mine] = await Promise.all([
         get(`comment_cards?item_id=eq.${encodeURIComponent(id)}&select=id,nickname,body,masked,status,fire,lol,created_at&order=fire.desc,created_at.desc`),
@@ -93,6 +94,9 @@ export async function itemView(app, id, signal) {
         rpc("my_comments", { p_item: id, p_key: key }),
       ]);
       if (signal.aborted) return;
+      const k = JSON.stringify([cards, reacted, mine, [...revealed]]);
+      if (!force && k === lastKey) return; // nothing changed: keep focus where it is
+      lastKey = k;
       paint(cards, reacted, mine);
     } catch {
       if (!signal.aborted) thread.innerHTML = `<div class="err">Couldn't load the comments. Refresh and try again.</div>`;
@@ -132,7 +136,7 @@ export async function itemView(app, id, signal) {
     const rv = e.target.closest("[data-reveal]");
     if (rv) {
       revealed.add(rv.dataset.reveal);
-      loadThread();
+      loadThread(true);
       return;
     }
     const b = e.target.closest("[data-act]");
@@ -148,7 +152,8 @@ export async function itemView(app, id, signal) {
     } catch (err) {
       toast(say(err.message));
     }
-    await loadThread();
+    await loadThread(true);
+    app.querySelector(`[data-act="${b.dataset.act}"][data-id="${b.dataset.id}"]`)?.focus();
   });
 
   form.addEventListener("submit", async (e) => {
@@ -169,7 +174,7 @@ export async function itemView(app, id, signal) {
       body.value = "";
       count.textContent = "0/280";
       toast(COPY.posted);
-      await loadThread();
+      await loadThread(true);
     } catch (err) {
       ferr.textContent = say(err.message);
     } finally {

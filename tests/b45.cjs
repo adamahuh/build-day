@@ -41,12 +41,12 @@ const waitText = (p, sel, s, t = 8000) => p.waitForFunction(([sel, s]) => [...do
   await a.click('.cta a[href="#/void"]');
   await a.waitForSelector('.ih1');
   const title = await textOf(a, '.ih1');
-  check('feed the void: lands on the quietest item', /keyboard cat/i.test(title), title);
+  check('feed the void: lands on one of the quietest items (a video, all at 0)', (await textOf(a, '.ihead .tag')).toLowerCase().includes('video'), title);
   const itemUrl = a.url();
   check('video: blurred cover, no player loaded yet', (await a.locator('#cover').count()) === 1 && (await a.locator('#player iframe').count()) === 0);
   await a.click('#cover');
   const src = await a.getAttribute('#player iframe', 'src');
-  check('video: tap loads the privacy-mode embed', (src || '').startsWith('https://www.youtube-nocookie.com/embed/J---aiyznGQ'), src);
+  check('video: tap loads the privacy-mode embed', (src || '').startsWith('https://www.youtube-nocookie.com/embed/'), src);
   check('balance: next link alternates to a question', (await textOf(a, '.crumbs a:last-child')).toLowerCase().includes('next question'));
 
   // ----- A comments -----
@@ -68,6 +68,9 @@ const waitText = (p, sel, s, t = 8000) => p.waitForFunction(([sel, s]) => [...do
   await b.click('#thread .cmt [data-act="lol"]');
   check('react: B lols A', await b.waitForFunction(() => document.querySelector('#thread [data-act="lol"]')?.getAttribute('aria-pressed') === 'true', null, { timeout: 8000 }).then(() => true, () => false));
   check('spotlight: MAIN CHARACTER sticker on the thread', await waitText(b, '#thread .cmt.top .crown', 'main character'));
+  await b.focus('#thread [data-act="fire"]');
+  await b.waitForTimeout(16500); // one auto-refresh cycle with no changes
+  check('refresh keeps keyboard focus when nothing changed', await b.evaluate(() => document.activeElement?.dataset?.act === 'fire'));
   await b.click('.crumbs a:last-child');
   await b.waitForFunction(() => /question/i.test(document.querySelector('.ihead .tag')?.textContent || '') && document.querySelector('#nick'), null, { timeout: 8000 });
   await b.fill('#nick', 'host');
@@ -78,7 +81,7 @@ const waitText = (p, sel, s, t = 8000) => p.waitForFunction(([sel, s]) => [...do
   // ----- Wall after reactions -----
   await a.goto(base + '/');
   await a.waitForSelector('#grid .card.item');
-  check('wall: Keyboard Cat card shows MAIN CHARACTER @zz_test_a', await a.waitForFunction(() => [...document.querySelectorAll('#grid .card.item')].some((e) => /keyboard cat/i.test(e.textContent) && /main character/i.test(e.textContent) && /@zz_test_a/i.test(e.textContent)), null, { timeout: 8000 }).then(() => true, () => false));
+  check('wall: that video\'s card shows MAIN CHARACTER @zz_test_a', await a.waitForFunction((t) => [...document.querySelectorAll('#grid .card.item')].some((e) => e.querySelector('.ititle')?.textContent.trim().toLowerCase() === t.toLowerCase() && /main character/i.test(e.textContent) && /@zz_test_a/i.test(e.textContent)), title.trim(), { timeout: 8000 }).then(() => true, () => false), title);
   const row = await textOf(a, '#top li');
   check('leaderboard: A is #1 with +6 aura (1 fire + 5 spotlight)', /zz_test_a/i.test(row) && /\+6/.test(row), row.replace(/\s+/g, ' '));
   check('most cooked: shows A\'s comment', await waitText(a, '#funny', 'more aura than my code'));
@@ -101,6 +104,20 @@ const waitText = (p, sel, s, t = 8000) => p.waitForFunction(([sel, s]) => [...do
   console.log('GENERATED_NICK ' + (await c.inputValue('#nick')));
   await c.click('#send');
   check('moderation: swear masked and tagged censored', await waitText(c, '#thread .cmt', 'this is *** art') && await waitText(c, '#thread .cmt .tag', 'censored'));
+  const L = await visitor(browser, 1600, 1000);
+  const l = L.page;
+  await l.goto(base + '/#/live');
+  check('live room: totals shown', await l.waitForFunction(() => document.querySelectorAll('#stats .stat').length === 4 && Number(document.querySelector('#stats .stat b')?.textContent) >= 2, null, { timeout: 10000 }).then(() => true, () => false), await textOf(l, '#stats'));
+  check('live room: leaderboard shows A +6', await waitText(l, '#top', 'zz_test_a', 10000) && /\+6/.test(await textOf(l, '#top')));
+  check('live room: feed shows A\'s comment', await waitText(l, '#feed', 'more aura than my code', 10000));
+  check('live room: masked comment kept off the big screen', !(await textOf(l, '#feed')).includes('***'));
+  const t1 = await textOf(l, '#now .now-title');
+  await l.click('#skip');
+  check('live room: skip rotates to the next item', (await textOf(l, '#now .now-title')) !== t1 && /2 \/ 12/.test(await textOf(l, '#pos')), `${t1} -> ${await textOf(l, '#now .now-title')}`);
+  check('live room: nav marks Live room as current', (await l.getAttribute('[data-nav="/live"]', 'aria-current')) === 'page');
+  check('live room: no horizontal overflow (1600px)', !(await l.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)));
+  await l.screenshot({ path: `${out}/b6-live-desktop.png` });
+
   await c.goto(itemUrl);
   await c.waitForSelector('#thread [data-act="report"]');
   await c.click('#thread [data-act="report"]');
@@ -126,9 +143,9 @@ const waitText = (p, sel, s, t = 8000) => p.waitForFunction(([sel, s]) => [...do
   // ----- Phone layout -----
   const P = await visitor(browser, 390, 844);
   const p = P.page;
-  for (const [name, url] of [['wall', base + '/'], ['item', itemUrl]]) {
+  for (const [name, url] of [['wall', base + '/'], ['item', itemUrl], ['live', base + '/#/live']]) {
     await p.goto(url);
-    await p.waitForSelector(name === 'wall' ? '#grid .card.item' : '#thread');
+    await p.waitForSelector(name === 'wall' ? '#grid .card.item' : name === 'live' ? '#stats .stat' : '#thread');
     await p.waitForTimeout(600);
     check(`phone ${name}: no horizontal overflow`, !(await p.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)));
     const small = await p.evaluate(() => [...document.querySelectorAll('nav a, .btn, .back, .react, .rep, .reveal, #cover, #gen, input, textarea')].filter((e) => e.offsetParent && e.getBoundingClientRect().height < 43.5).map((e) => (e.textContent.trim() || e.id) + ':' + Math.round(e.getBoundingClientRect().height)));
@@ -155,7 +172,7 @@ const waitText = (p, sel, s, t = 8000) => p.waitForFunction(([sel, s]) => [...do
   const bp = await bad.newPage(); await bp.goto(base + '/');
   check('failure: clear message when data fails', await bp.waitForSelector('.err', { timeout: 8000 }).then(() => true, () => false));
 
-  for (const [n, pg] of [['A', a], ['B', b], ['C', c], ['D', d], ['phone', p], ['E', e]]) check(`${n}: no console or page errors`, pg.errors.length === 0, pg.errors.join(' | ').slice(0, 200));
+  for (const [n, pg] of [['A', a], ['B', b], ['C', c], ['D', d], ['phone', p], ['E', e], ['live', l]]) check(`${n}: no console or page errors`, pg.errors.length === 0, pg.errors.join(' | ').slice(0, 200));
   await browser.close();
   console.log(`\n${results.filter(Boolean).length}/${results.length} passed`);
   process.exit(results.every(Boolean) ? 0 : 1);

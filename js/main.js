@@ -4,7 +4,7 @@ import { quietestItemId } from "./items.js";
 import { toast } from "./toast.js";
 import { wall } from "./views/wall.js";
 import { itemView } from "./views/item.js";
-import { soon } from "./views/soon.js";
+import { live } from "./views/live.js";
 
 const app = document.getElementById("app");
 const ANCHORS = new Set(["wall", "aura"]); // in-page anchors on the home view, not routes
@@ -25,7 +25,7 @@ async function render() {
   if (!ANCHORS.has(raw)) window.scrollTo(0, 0);
 
   if (path === "/i/") return itemView(app, decodeURIComponent(raw.slice(3)), ac.signal);
-  if (path === "/live") return soon(app, { tag: "Live room", title: "Doors open soon.", line: "The big-screen room is next. Hold your hot takes.", pink: true });
+  if (path === "/live") return live(app, ac.signal);
   if (path === "/void" || path === "/join") {
     app.innerHTML = `<div class="wrap"><p class="tag pad">Finding the quietest thread…</p></div>`;
     try {

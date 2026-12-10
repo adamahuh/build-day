@@ -20,16 +20,16 @@ export async function loadItems() {
 
 export const kindTag = (it) => (it.kind === "video" ? "▶ video" : "? question");
 
-// "Feed the void": the item with the fewest comments (first in the balanced order on ties).
+// "Feed the void": a random pick among the items with the fewest comments, so the room spreads out.
 export async function quietestItemId() {
   const [items, spots] = await Promise.all([loadItems(), rpc("spotlights")]);
   const counts = new Map(spots.map((s) => [s.item_id, s.comments]));
-  let best = null;
-  for (const it of items) {
-    const n = counts.get(it.id) ?? 0;
-    if (best === null || n < best.n) best = { id: it.id, n };
-  }
-  return best && best.id;
+  const min = Math.min(...items.map((it) => counts.get(it.id) ?? 0));
+  const quiet = items.filter((it) => (counts.get(it.id) ?? 0) === min);
+  if (!quiet.length) return null;
+  const r = new Uint32Array(1);
+  crypto.getRandomValues(r);
+  return quiet[r[0] % quiet.length].id;
 }
 
 export function embedUrl(it) {

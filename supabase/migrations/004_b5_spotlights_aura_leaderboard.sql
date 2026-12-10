@@ -1,0 +1,7 @@
+-- Applied 2026-12-10 as migration "b5_spotlights_aura_leaderboard". Full text: see the database's migration history
+-- (supabase_migrations.schema_migrations) or AGENTS.md "Pivot API". Summary of what it creates:
+--   _reserve_names() trigger on item_comments: API callers can't use host/admin/mod/moderator/supabase/official/commenluencers
+--   spotlights()  (security invoker): per approved item, comment count + top eligible comment, is_spotlight when >= 1 fire
+--   _aura_table() (internal, security definer): per visitor, aura = fire from others + 5 per spotlight held; host excluded
+--   leaderboard(p_limit), my_aura(p_key) (security definer, no hashes returned)
+--   most_cooked(p_limit) (security invoker): most 😂 among eligible comments

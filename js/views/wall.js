@@ -16,7 +16,7 @@ export async function wall(app, signal) {
     </div></section>
     <div class="wrap" id="wall">
       <div class="bar"><h2>The Spotlight Wall</h2><span class="chip" id="me"></span></div>
-      <div class="grid" id="grid" aria-live="polite"><div class="card empty"><span class="tag">Loading the wall…</span></div></div>
+      <div class="grid" id="grid"><div class="card empty"><span class="tag">Loading the wall…</span></div></div>
       <div class="bar" id="aura"><h2>${COPY.auraTitle}</h2><span class="tag">🔥 from others + 5 per spotlight</span></div>
       <div class="two"><ol id="top"></ol><aside class="funny" id="funny"></aside></div>
     </div>`;
@@ -42,7 +42,11 @@ export async function wall(app, signal) {
     }
   }
 
+  let lastKey = "";
   function paint(items, spots, board, cooked, mine) {
+    const key = JSON.stringify([items.map((i) => i.id), spots, board, cooked, mine]);
+    if (key === lastKey) return; // nothing changed: keep focus and scroll where they are
+    lastKey = key;
     const byItem = new Map(spots.map((s) => [s.item_id, s]));
     const minCount = Math.min(...items.map((it) => byItem.get(it.id)?.comments ?? 0));
 
