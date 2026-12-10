@@ -1,6 +1,6 @@
 # PRD — Commenluencers
 
-Status: draft v0.4 · 2026-12-10 · owner: Adam (solo builder, build day only)
+Status: draft v0.5 (pivot: no sign-up; videos + questions with spotlighted top comments) · 2026-12-10 · owner: Adam (solo builder, build day only)
 
 ## 1. One-line
 
@@ -327,4 +327,55 @@ Reconcile (from M11)
 | +2 | static share image (1200×630) | — | — |
 | +3 (speculative) | per-champion share text | — | — |
 
-Collisions: none. Horizon exhausted. Next: B2.
+Collisions: none. Next move: M13 (added by Adam).
+
+### M13 — No sign-up: you type a nickname and go; the browser remembers you
+Cumulative: M1–M13
+
+| Horizon | ADD | REMOVE | ENHANCE |
+|---|---|---|---|
+| +1 | `visitor_id` (random, kept in the browser) + `nickname` on comments and reactions | `signup` Edge Function, sign-in screens, password accounts (D1 reversed) | RLS: anonymous visitors may insert comments and reactions, with checks |
+| +2 | per-visitor and per-IP rate limits | `profiles` as the identity source | one reaction per visitor per comment per kind |
+| +3 (speculative) | "claim your nickname" | — | — |
+
+Collisions: **M13 reverses D1** (handle + password). M3's "distinct reactors" now means distinct browsers, which someone can fake by clearing storage. Accepted for a room game; limits make it costly.
+
+### M14 — Content is short weird videos; each gets a comment thread, and its top 🔥 comment is spotlighted big
+Cumulative: M1–M14
+
+| Horizon | ADD | REMOVE | ENHANCE |
+|---|---|---|---|
+| +1 | `items` table (videos for now); item page with embedded player, comments, 🔥/😂; spotlight card per item | user-posted creations, image uploads (Storage), arenas/platform tags, weekly seasons | Spotlight Wall = one card per item showing its top comment |
+| +2 | big-screen mode with every item's top comment | overall commenluencer ranking as the headline (kept as a small "most 🔥 overall" list) | Realtime so spotlights change in front of the room |
+| +3 (speculative) | vote for the next video | — | — |
+
+Collisions: M14 replaces M2 (creations) and narrows M4/M6 (arenas). Much smaller build.
+
+### M15 — Questions for the hackers sit alongside the videos; answers are comments, and the top 🔥 answer is spotlighted
+Cumulative: M1–M15
+
+| Horizon | ADD | REMOVE | ENHANCE |
+|---|---|---|---|
+| +1 | `items.kind` (`video` or `question`); seeded questions | — | item page renders a big question instead of a player |
+| +2 | "What's your start-up, in 5 words?" as a question (covers the old "say hi" intent) | `startup_replies` form (superseded) | — |
+| +3 (speculative) | host rotates a "question of the moment" on a timer | — | — |
+
+### M16 — More videos and questions, each with its own spotlight
+Cumulative: M1–M16
+
+| Horizon | ADD | REMOVE | ENHANCE |
+|---|---|---|---|
+| +1 | 5–6 videos + 6 questions seeded | autoplay | embeds load only on tap (fast on venue wifi) |
+| +2 | next/previous item navigation, swipe on phone | — | Wall grid scales to ~12 items |
+| +3 (speculative) | hidden admin page to add items | — | — |
+
+### M17 — Keep it appropriate: curated, approved videos behind a blurred cover; comments filtered and reportable; the big screen never shows a flagged comment
+Cumulative: M1–M17
+
+| Horizon | ADD | REMOVE | ENHANCE |
+|---|---|---|---|
+| +1 | `items.approved` (Adam signs off each video) and `items.sensitivity` (`none` or `mild`); tap-to-play blurred cover, "loud" label on mild ones; `youtube-nocookie` embeds; moderation trigger: masks profanity, rejects slurs; `reports` table | showing raw user text with no filter | spotlight and Funniest exclude reported or masked comments |
+| +2 | comment auto-blurs (tap to reveal) at 2 reports, hidden at 5 | — | host hide (done by the agent via SQL on request) |
+| +3 (speculative) | AI moderation | — | — |
+
+Collisions: none. Horizon exhausted. Next: Adam approves the content list, then B3 (new).

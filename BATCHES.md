@@ -94,6 +94,19 @@ Order is strict except B8, whose items can slip to KIV if time runs short. B2 co
 6. Remove the demo seed or keep it behind a flag.
 **Finish:** validation pass over every shipped feature on the live URL (`test`), then `ANA` for the verdict.
 
+## Re-plan after the pivot (M13–M17, 2026-12-10)
+
+Replaces the old B3–B8. B0–B2 stay as done.
+
+| Batch | Working result | Status |
+|---|---|---|
+| B3 | Schema for the pivot: `items` (video/question, approved, sensitivity), anonymous comments and reactions (visitor id + nickname), `reports`, moderation trigger, rate limits, RLS, seeds | planned, waiting on Adam's approval of the content list |
+| B4 | Item page: blurred tap-to-play video or big question; nickname prompt; comment; 🔥 / 😂; report | planned |
+| B5 | Spotlight Wall for real: top comment per item, Funniest, "most 🔥 overall"; sample data removed | planned |
+| B6 | Realtime + big-screen mode; validation pass; ANA | planned |
+
+Retired: `signup` Edge Function and `signup_log` (no sign-up), creations/arenas/Storage (no user posts). They stay in the old project unused; the fresh build won't have them.
+
 ## Delivery ritual (every batch)
 
 1. Build locally. 2. Test in headless Chromium against the real Supabase project (clean up `zz_test_*` data). 3. Commit and push. 4. Deploy to Vercel. 5. Verify the live page through Vercel's fetch tool. 6. Give you a short manual script when something needs your eyes or phone. 7. Record the evidence below.

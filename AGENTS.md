@@ -2,7 +2,7 @@
 
 Read this first if you are an AI agent (ChatGPT, Codex, Claude, anything else) picking this project up. It is the shared source of truth for state, facts and gotchas. Then read `PREFERENCES.md` (how Adam works) and `PRD.md` / `BATCHES.md` (what and in what order).
 
-Last updated: 2026-12-10 · by: Claude · after: production made public; Builder Day rules read
+Last updated: 2026-12-10 · by: Claude · after: pivot to videos + questions, no sign-up
 
 ## What this is
 
@@ -81,6 +81,7 @@ D5 😂 not in score (default) · D6 email/handle/logo inputs (blocking B2) · D
 
 ## Handoff log (newest first)
 
+- 2026-12-10 · Claude · Pivot agreed with Adam: no sign-up (nickname + browser id), content = curated weird short videos + questions for the hackers, each with its top 🔥 comment spotlighted, plus moderation (blurred tap-to-play videos, filtered and reportable comments). Plan in PRD M13–M17 and BATCHES re-plan; content proposal in `CONTENT.md` awaiting Adam's approval. Still waiting on Adam's city/window.
 - 2026-12-10 · Claude · Turned off Vercel Authentication (production public, anonymous GET 200). Ran `tests/b2.cjs` against the live URL: 25/25, including a real write to `logo_clicks` (test row deleted). Read the Builder Day rules: see Gotchas; asked Adam for his city/window.
 - 2026-12-10 · Claude · B2 first iteration built (design system, Spotlight Wall with labelled sample data, live/join placeholders, Supabase-wordmark easter egg, say-hi fallback), 25/25 local checks, deployed and byte-verified. Open: production visibility decision, email address, Adam's phone check. Next: B3 screens (sign-up/sign-in).
 - 2026-12-10 · Claude · B1 database done and verified; `signup` Edge Function deployed and tested; design direction, title/tagline and delivery plan written (PRD v0.4); `AGENTS.md` and standing update rule added. Next: B2, once Adam supplies the three inputs.
