@@ -2,7 +2,7 @@
 
 Read this first if you are an AI agent (ChatGPT, Codex, Claude, anything else) picking this project up. It is the shared source of truth for state, facts and gotchas. Then read `PREFERENCES.md` (how Adam works) and `PRD.md` / `BATCHES.md` (what and in what order).
 
-Last updated: 2026-12-10 · by: Claude · after: pivot to videos + questions, no sign-up
+Last updated: 2026-12-10 · by: Claude · after: B3 pivot schema done
 
 ## What this is
 
@@ -14,9 +14,10 @@ Last updated: 2026-12-10 · by: Claude · after: pivot to videos + questions, no
 |---|---|
 | B0 infra (repo, Supabase, Vercel) | done |
 | B1 database, RLS, storage, seeds | done, 33 role checks passed |
-| B3 auth: `signup` Edge Function | server side done and tested; sign-up/sign-in screens not built |
+| B3 (pivot) schema: items, anonymous comments/reactions/reports via RPC, moderation, rate limits | done, 27/27 API checks |
+| Old `signup` function, creations/arenas/Storage | retired by the pivot (still in this project, unused; B2's wall still reads `arenas` until B5 replaces it) |
 | B2 design system + public shell (look, logo easter egg, "say hi") | **deployed** to production (`dpl_CDvasKu7CKfKoqJnhaJXsf4WETNf`), 25/25 local checks; waiting on Adam's phone check |
-| B4 creations · B5 comments/reactions · B6 scoring + Wall · B7 live room · B8 polish | planned |
+| B4 item page · B5 real Spotlight Wall · B6 realtime + big screen | planned (see BATCHES re-plan) |
 
 **Waiting on Adam:**
 - Email address for "say hi" (set `SAY_HI_EMAIL` in `js/config.js`; until then the link opens Instagram). Do not use any email you happen to know about; ask.
@@ -49,7 +50,17 @@ Plain static site, no build step: `index.html`, `css/`, `js/` (hash router), `su
 
 **Scoring (B6, not built yet):** per comment, points = distinct 🔥 from others + 3 if the creator reacted 🔥. Own-creation comments and self-reactions excluded. 😂 never affects score; it drives the Funniest award. Default window: this week.
 
-## Auth model
+## Pivot API (B3) — how the browser talks to the database
+
+No accounts. The browser makes a random **visitor key** (keep it in `localStorage`, 32+ chars) and a nickname. Only the key's SHA-256 is stored.
+- Read: `GET /rest/v1/items?order=sort` (approved only) · `GET /rest/v1/comment_cards?item_id=eq.<id>` (id, nickname, body, masked, status, fire, lol; hidden comments never returned; `status=blurred` means show behind a tap-to-reveal).
+- Write (RPC, `POST /rest/v1/rpc/<name>`): `post_comment(p_item, p_key, p_nickname, p_body)` → comment id · `toggle_reaction(p_comment, p_key, p_kind 'fire'|'lol')` → fire, lol, reacted · `report_comment(p_comment, p_key)` → status · `my_reactions(p_item, p_key)` · `my_comments(p_item, p_key)`.
+- Errors come back as HTTP 400 with a human `message` (already in the voice): show it as-is.
+- Moderation in SQL (`_moderate`): swears masked to `***` (comment kept, `masked=true`, excluded from spotlights), slurs rejected, rude nicknames rejected. Reports: 2 → blurred, 5 → hidden. Limits: 1 comment / 10 s and 40 / hour per visitor, 400 / hour per network (hashed IP), 60 reactions / minute.
+- Videos: `provider` `youtube` or `tiktok`, `media_id`, `sensitivity` `mild` = show a "loud" label; every video starts behind a blurred tap-to-play cover.
+- Host answers: 6 comments with nickname `host` are Adam's own answers (verbatim).
+
+## Old auth model (retired by the pivot)
 
 No email. Sign-up calls the `signup` Edge Function with `{handle, password, display_name?}`; it creates an already-confirmed user with the synthetic email `<handle>@users.commenluencers.invalid` (never mailed). The client signs in with `supabase.auth.signInWithPassword({ email: '<handle>@users.commenluencers.invalid', password })`. A database trigger creates the `profiles` row from the handle in user metadata. No password recovery (build day only).
 
@@ -81,6 +92,7 @@ D5 😂 not in score (default) · D6 email/handle/logo inputs (blocking B2) · D
 
 ## Handoff log (newest first)
 
+- 2026-12-10 · Claude · B3 pivot schema applied and verified (27/27 API checks, IP limit seen, test data removed). Adam approved the 6 videos + 6 questions and answered the questions himself (seeded as `host`). TikTok: Claude can't reliably find or watch specific TikToks; asked Adam for links; schema already supports `provider='tiktok'`. Next: B4 item page.
 - 2026-12-10 · Claude · Pivot agreed with Adam: no sign-up (nickname + browser id), content = curated weird short videos + questions for the hackers, each with its top 🔥 comment spotlighted, plus moderation (blurred tap-to-play videos, filtered and reportable comments). Plan in PRD M13–M17 and BATCHES re-plan; content proposal in `CONTENT.md` awaiting Adam's approval. Still waiting on Adam's city/window.
 - 2026-12-10 · Claude · Turned off Vercel Authentication (production public, anonymous GET 200). Ran `tests/b2.cjs` against the live URL: 25/25, including a real write to `logo_clicks` (test row deleted). Read the Builder Day rules: see Gotchas; asked Adam for his city/window.
 - 2026-12-10 · Claude · B2 first iteration built (design system, Spotlight Wall with labelled sample data, live/join placeholders, Supabase-wordmark easter egg, say-hi fallback), 25/25 local checks, deployed and byte-verified. Open: production visibility decision, email address, Adam's phone check. Next: B3 screens (sign-up/sign-in).
