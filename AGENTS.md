@@ -2,7 +2,7 @@
 
 Read this first if you are an AI agent (ChatGPT, Codex, Claude, anything else) picking this project up. It is the shared source of truth for state, facts and gotchas. Then read `PREFERENCES.md` (how Adam works) and `PRD.md` / `BATCHES.md` (what and in what order).
 
-Last updated: 2026-12-10 · by: Claude · after: B2 first iteration deployed
+Last updated: 2026-12-10 · by: Claude · after: production made public; Builder Day rules read
 
 ## What this is
 
@@ -20,9 +20,9 @@ Last updated: 2026-12-10 · by: Claude · after: B2 first iteration deployed
 
 **Waiting on Adam:**
 - Email address for "say hi" (set `SAY_HI_EMAIL` in `js/config.js`; until then the link opens Instagram). Do not use any email you happen to know about; ask.
-- Decision: make production public? It is behind Vercel Authentication (`ssoProtection: all_except_custom_domains`), so only logged-in Vercel members can open it. Event attendees need it public.
-- Phone check of the live page (manual batch in `BATCHES.md`).
-**Decided:** Supabase logo = plain text wordmark. Instagram handle `cognoscene`. Design direction approved (2026-12-10).
+- Which city / when Adam's 90-minute window starts (decides whether we rebuild fresh; see Builder Day rules below).
+- Phone check of the live page (optional now: the live URL passed 25/25 browser checks).
+**Decided:** production is public (Vercel Authentication turned off 2026-12-10, at Adam's request). Supabase logo = plain text wordmark. Instagram handle `cognoscene`. Design direction approved (2026-12-10).
 
 ## Where things live
 
@@ -60,7 +60,8 @@ No email. Sign-up calls the `signup` Edge Function with `{handle, password, disp
 - A Claude cloud session's container only reaches hosts on its allowlist. Added so far: the GitHub plugin host and this Supabase project host. `vercel.app` is not reachable from it; verify live pages with Vercel's fetch tool.
 - New GitHub repos created after a session starts are not visible to that session's repo tools. The GitHub REST API from the container can create repos when the request sets `Content-Type: application/json`.
 - Edge Functions: `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` are injected automatically. Never print, log or commit the service role key.
-- **Production is behind Vercel Authentication** (project default). Logged-in Vercel members see it; everyone else gets a Vercel login page. Making it public is Adam's call.
+- Production is **public** (Vercel Authentication off). New Vercel projects default to protected: check `ssoProtection` on any new project.
+- **Builder Day rules (supabase.com/builderday/rules), read 2026-12-10:** 90 minutes per city; solo; "You have to build your project during the event. Come with an idea, not with a plan. No code, no screens, no tables, no diagrams, no prompts written before today."; must use at least one of Database, Auth, Storage, Edge Functions, Realtime; submit a live public URL + **public** GitHub repo + **your own connected Supabase account and project**; automatic check looks at whether commits are from today and whether the project existed before today; commit every feature; preview = auto video + the page's title, description and icon (set them before submitting); one entry, re-submitting resets votes. **Implication:** this repo and Supabase project were built before Adam's window and the project sits in an account he can't open, so the safe path is a fresh public repo + fresh Supabase project in Adam's own account at minute 0, rebuilt from the idea (no copying files). Adam's host has the final say.
 - **Verify a manual deploy byte-for-byte:** `list_deployment_files` returns each file's SHA-1 as `uid`; compare with `sha1sum` of the local files.
 - The site uses plain `fetch` to Supabase REST for B2 (no `supabase-js` yet). Auth and Realtime batches will add the client library.
 - Test data convention: accounts named `zz_test_*`, deleted after each test, database checked back to clean.
@@ -80,5 +81,6 @@ D5 😂 not in score (default) · D6 email/handle/logo inputs (blocking B2) · D
 
 ## Handoff log (newest first)
 
+- 2026-12-10 · Claude · Turned off Vercel Authentication (production public, anonymous GET 200). Ran `tests/b2.cjs` against the live URL: 25/25, including a real write to `logo_clicks` (test row deleted). Read the Builder Day rules: see Gotchas; asked Adam for his city/window.
 - 2026-12-10 · Claude · B2 first iteration built (design system, Spotlight Wall with labelled sample data, live/join placeholders, Supabase-wordmark easter egg, say-hi fallback), 25/25 local checks, deployed and byte-verified. Open: production visibility decision, email address, Adam's phone check. Next: B3 screens (sign-up/sign-in).
 - 2026-12-10 · Claude · B1 database done and verified; `signup` Edge Function deployed and tested; design direction, title/tagline and delivery plan written (PRD v0.4); `AGENTS.md` and standing update rule added. Next: B2, once Adam supplies the three inputs.
